@@ -4,6 +4,7 @@ export interface GuestEntry {
   id: string;
   name: string;
   bhojan: string;
+  shortUrl?: string;
   createdAt: number;
 }
 
@@ -118,7 +119,8 @@ export function loadGuestList(): GuestEntry[] {
         typeof item.id === 'string' &&
         typeof item.name === 'string' &&
         typeof item.bhojan === 'string' &&
-        typeof item.createdAt === 'number'
+        typeof item.createdAt === 'number' &&
+        (item.shortUrl === undefined || typeof item.shortUrl === 'string')
     );
   } catch {
     return [];
@@ -156,47 +158,52 @@ export function buildPersonalizedInviteUrl(guestName: string, bhojanNote: string
   return query ? `${baseUrl}?${query}` : baseUrl;
 }
 
-async function fetchShortUrlWithTimeout(endpoint: string, timeoutMs = 3500): Promise<string | null> {
+async function fetchServerShortUrl(longUrl: string, timeoutMs = 6000): Promise<{
+  shortUrl: string;
+  shortened: boolean;
+}> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(`/api/shorten?url=${encodeURIComponent(longUrl)}`, {
       method: 'GET',
+      headers: { Accept: 'application/json' },
       signal: controller.signal,
     });
-    if (!response.ok) return null;
-    const text = (await response.text()).trim();
-    return isValidShortUrl(text) ? text : null;
+    if (!response.ok) return { shortUrl: longUrl, shortened: false };
+    const data = (await response.json()) as { shortUrl?: unknown; shortened?: unknown };
+    if (typeof data.shortUrl === 'string' && isValidShortUrl(data.shortUrl)) {
+      const candidate = data.shortUrl.trim();
+      const actuallyShortened =
+        Boolean(data.shortened) || (candidate !== longUrl && candidate.length < longUrl.length);
+      return { shortUrl: candidate, shortened: actuallyShortened };
+    }
+    return { shortUrl: longUrl, shortened: false };
   } catch {
-    return null;
+    return { shortUrl: longUrl, shortened: false };
   } finally {
     window.clearTimeout(timer);
   }
 }
 
 /**
- * Attempts to shorten the compact ?n=&b= URL using free public shorteners (is.gd -> tinyurl.com).
- * Caches successful short URLs per long URL and silently falls back to the compact URL on failure.
+ * Calls the serverless /api/shorten route (avoiding browser CORS errors).
+ * Caches successful short URLs and silently falls back to the compact ?n=&b= URL if unreachable.
  */
-export async function shortenInviteUrl(longUrl: string): Promise<string> {
+export async function shortenInviteUrl(longUrl: string): Promise<{
+  shortUrl: string;
+  shortened: boolean;
+}> {
   const cached = getCachedShortUrl(longUrl);
-  if (cached) return cached;
-
-  const encoded = encodeURIComponent(longUrl);
-  const endpoints = [
-    `https://is.gd/create.php?format=simple&url=${encoded}`,
-    `https://tinyurl.com/api-create.php?url=${encoded}`,
-  ];
-
-  for (const endpoint of endpoints) {
-    const result = await fetchShortUrlWithTimeout(endpoint);
-    if (result) {
-      saveShortUrlCache(longUrl, result);
-      return result;
-    }
+  if (cached && cached !== longUrl) {
+    return { shortUrl: cached, shortened: true };
   }
 
-  return longUrl;
+  const result = await fetchServerShortUrl(longUrl);
+  if (result.shortened) {
+    saveShortUrlCache(longUrl, result.shortUrl);
+  }
+  return result;
 }
 
 export function buildPersonalizedWhatsAppUrl(

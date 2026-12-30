@@ -81,10 +81,27 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
     addGuestEntry();
   };
 
-  const shareGuestViaWhatsApp = async (name: string, bhojan: string) => {
-    const compactUrl = buildPersonalizedInviteUrl(name, bhojan);
-    const shareUrl = await shortenInviteUrl(compactUrl);
-    const whatsappUrl = buildPersonalizedWhatsAppUrl(name, bhojan, shareUrl);
+  const updateGuestShortUrl = (id: string, shortUrl: string) => {
+    setGuests((prev) => {
+      const next = prev.map((g) => (g.id === id ? { ...g, shortUrl } : g));
+      saveGuestList(next);
+      return next;
+    });
+  };
+
+  const shareGuestViaWhatsApp = async (entry: GuestEntry) => {
+    const compactUrl = buildPersonalizedInviteUrl(entry.name, entry.bhojan);
+    let finalUrl = entry.shortUrl?.trim() || '';
+
+    if (!finalUrl) {
+      const result = await shortenInviteUrl(compactUrl);
+      finalUrl = result.shortUrl;
+      if (result.shortened) {
+        updateGuestShortUrl(entry.id, result.shortUrl);
+      }
+    }
+
+    const whatsappUrl = buildPersonalizedWhatsAppUrl(entry.name, entry.bhojan, finalUrl);
     openExternalInNewTab(whatsappUrl);
   };
 
@@ -94,7 +111,7 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
     if (!entry) return;
     setIsShorteningForm(true);
     try {
-      await shareGuestViaWhatsApp(entry.name, entry.bhojan);
+      await shareGuestViaWhatsApp(entry);
     } finally {
       setIsShorteningForm(false);
     }
@@ -104,7 +121,7 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
     if (shorteningGuestId === guest.id) return;
     setShorteningGuestId(guest.id);
     try {
-      await shareGuestViaWhatsApp(guest.name, guest.bhojan);
+      await shareGuestViaWhatsApp(guest);
     } finally {
       setShorteningGuestId((curr) => (curr === guest.id ? null : curr));
     }
@@ -368,6 +385,11 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
                           {guest.bhojan || '—'}
                         </span>
                       </p>
+                      {guest.shortUrl ? (
+                        <p className="mt-1 truncate text-[11px] font-medium text-[#9C7834]">
+                          {guest.shortUrl}
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
