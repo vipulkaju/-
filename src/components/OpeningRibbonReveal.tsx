@@ -9,6 +9,7 @@ interface OpeningRibbonRevealProps {
   onOpened: () => void;
   showAdminTrigger?: boolean;
   onOpenAdmin?: () => void;
+  onStartMusic?: () => void;
 }
 
 const EASE_ROYAL = [0.22, 1, 0.36, 1] as const;
@@ -17,6 +18,7 @@ export function OpeningRibbonReveal({
   onOpened,
   showAdminTrigger = false,
   onOpenAdmin,
+  onStartMusic,
 }: OpeningRibbonRevealProps) {
   const prefersReducedMotion = useReducedMotion();
   const [isOpening, setIsOpening] = useState(false);
@@ -56,6 +58,9 @@ export function OpeningRibbonReveal({
         // Ignore on devices/contexts that block vibration
       }
     }
+
+    // Start background wedding music synchronously inside the user gesture (mobile-safe autoplay)
+    onStartMusic?.();
 
     // Reset immediately before parting the cover doors
     try {

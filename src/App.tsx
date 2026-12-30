@@ -10,7 +10,9 @@ import { VenueFooter } from './components/VenueFooter';
 import { CalendarModal } from './components/CalendarModal';
 import { OpeningRibbonReveal } from './components/OpeningRibbonReveal';
 import { GuestAdminPage } from './components/GuestAdminPage';
+import { FloatingMusicButton } from './components/FloatingMusicButton';
 import { parseInviteParams, type InviteParams } from './utils/guestInvite';
+import { weddingMusic } from './utils/weddingMusic';
 
 function resetScrollToTop() {
   if (typeof window === 'undefined') return;
@@ -26,10 +28,41 @@ function resetScrollToTop() {
 export default function App() {
   const [inviteParams, setInviteParams] = useState<InviteParams>(() => parseInviteParams());
   const [isInvitationOpened, setIsInvitationOpened] = useState(false);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [calendarSelection, setCalendarSelection] = useState<{
     payload: CalendarEventPayload;
     filename: string;
   } | null>(null);
+
+  // Gracefully pause/resume audio when tab switches background/foreground
+  useEffect(() => {
+    const handleVisibility = () => {
+      weddingMusic.handleVisibilityChange(document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      weddingMusic.stop();
+    };
+  }, []);
+
+  const handleStartMusic = useCallback(() => {
+    const started = weddingMusic.start();
+    if (started) setIsMusicPlaying(true);
+  }, []);
+
+  const handleToggleMusic = useCallback(() => {
+    if (isMusicPlaying) {
+      weddingMusic.setMuted(true);
+      setIsMusicPlaying(false);
+    } else {
+      const started = weddingMusic.start();
+      if (started) {
+        weddingMusic.setMuted(false);
+        setIsMusicPlaying(true);
+      }
+    }
+  }, [isMusicPlaying]);
 
   // Sync URL query params on browser back/forward navigation
   useEffect(() => {
@@ -42,6 +75,8 @@ export default function App() {
 
   const handleOpenAdmin = useCallback(() => {
     if (typeof window === 'undefined') return;
+    weddingMusic.stop();
+    setIsMusicPlaying(false);
     const url = new URL(window.location.href);
     url.search = '?admin=true';
     window.history.pushState({}, '', url.toString());
@@ -120,7 +155,13 @@ export default function App() {
             onOpened={handleInvitationOpened}
             showAdminTrigger={!inviteParams.isSharedGuestView}
             onOpenAdmin={handleOpenAdmin}
+            onStartMusic={handleStartMusic}
           />
+        )}
+
+        {/* Elegant royal-gold floating music mute/unmute button */}
+        {isInvitationOpened && (
+          <FloatingMusicButton isPlaying={isMusicPlaying} onToggle={handleToggleMusic} />
         )}
 
         {/* Clean floating wedding ring tucked on the right edge */}
