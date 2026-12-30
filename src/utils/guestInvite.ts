@@ -11,12 +11,81 @@ export interface InviteParams {
   isAdmin: boolean;
   guestName: string;
   bhojanNote: string;
-  /** True whenever ?to= or ?bhojan= is present — shared guest links must never expose admin controls */
+  /** True whenever any guest personalization param (?n=, ?b=, ?to=, ?bhojan=) is present */
   isSharedGuestView: boolean;
 }
 
 const STORAGE_KEY = 'gaurang_priya_guest_list_v1';
+const SHORT_URL_CACHE_KEY = 'gaurang_priya_short_urls_v1';
 
+const BHOJAN_CODE_TO_LABEL: Record<string, string> = {
+  '1': 'સજોડે',
+  '2': 'સહપરિવાર',
+};
+
+const BHOJAN_LABEL_TO_CODE: Record<string, string> = {
+  સજોડે: '1',
+  સહપરિવાર: '2',
+};
+
+const memoryShortUrlCache = new Map<string, string>();
+
+function loadShortUrlCache(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(SHORT_URL_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveShortUrlCache(longUrl: string, shortUrl: string): void {
+  memoryShortUrlCache.set(longUrl, shortUrl);
+  if (typeof window === 'undefined') return;
+  try {
+    const cache = loadShortUrlCache();
+    cache[longUrl] = shortUrl;
+    window.localStorage.setItem(SHORT_URL_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function getCachedShortUrl(longUrl: string): string | null {
+  const inMemory = memoryShortUrlCache.get(longUrl);
+  if (inMemory) return inMemory;
+  const persisted = loadShortUrlCache()[longUrl];
+  if (persisted && isValidShortUrl(persisted)) {
+    memoryShortUrlCache.set(longUrl, persisted);
+    return persisted;
+  }
+  return null;
+}
+
+function isValidShortUrl(value: string): boolean {
+  const trimmed = value.trim();
+  return /^https?:\/\/[^\s]+$/i.test(trimmed) && trimmed.length < 120;
+}
+
+function decodeBhojanParam(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return BHOJAN_CODE_TO_LABEL[trimmed] ?? trimmed;
+}
+
+function encodeBhojanParam(label: string): string {
+  const trimmed = label.trim();
+  if (!trimmed) return '';
+  return BHOJAN_LABEL_TO_CODE[trimmed] ?? trimmed;
+}
+
+/**
+ * Supports BOTH compact new params (?n=, ?b=1|2|custom)
+ * AND legacy params (?to=, ?bhojan=) for full backward compatibility.
+ */
 export function parseInviteParams(): InviteParams {
   if (typeof window === 'undefined') {
     return { isAdmin: false, guestName: '', bhojanNote: '', isSharedGuestView: false };
@@ -24,8 +93,9 @@ export function parseInviteParams(): InviteParams {
 
   const params = new URLSearchParams(window.location.search);
   const isAdmin = params.get('admin') === 'true';
-  const guestName = (params.get('to') ?? '').trim();
-  const bhojanNote = (params.get('bhojan') ?? '').trim();
+  const guestName = (params.get('n') ?? params.get('to') ?? '').trim();
+  const rawBhojan = (params.get('b') ?? params.get('bhojan') ?? '').trim();
+  const bhojanNote = decodeBhojanParam(rawBhojan);
 
   return {
     isAdmin,
@@ -65,7 +135,8 @@ export function saveGuestList(list: GuestEntry[]): void {
 }
 
 /**
- * Generates a clean personalized invitation URL containing ONLY ?to= and ?bhojan=.
+ * Generates a compact personalized invitation URL using short 1-letter keys:
+ *   ?n=NAME&b=1 (સજોડે) | ?b=2 (સહપરિવાર) | ?b=CUSTOM | (b omitted if empty)
  * Never includes ?admin=true.
  */
 export function buildPersonalizedInviteUrl(guestName: string, bhojanNote: string): string {
@@ -76,20 +147,67 @@ export function buildPersonalizedInviteUrl(guestName: string, bhojanNote: string
 
   const params = new URLSearchParams();
   const trimmedName = guestName.trim();
-  const trimmedBhojan = bhojanNote.trim();
+  const encodedBhojan = encodeBhojanParam(bhojanNote);
 
-  if (trimmedName) params.set('to', trimmedName);
-  if (trimmedBhojan) params.set('bhojan', trimmedBhojan);
+  if (trimmedName) params.set('n', trimmedName);
+  if (encodedBhojan) params.set('b', encodedBhojan);
 
   const query = params.toString();
   return query ? `${baseUrl}?${query}` : baseUrl;
 }
 
-export function buildPersonalizedWhatsAppUrl(guestName: string, bhojanNote: string): string {
+async function fetchShortUrlWithTimeout(endpoint: string, timeoutMs = 3500): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'GET',
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    const text = (await response.text()).trim();
+    return isValidShortUrl(text) ? text : null;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+/**
+ * Attempts to shorten the compact ?n=&b= URL using free public shorteners (is.gd -> tinyurl.com).
+ * Caches successful short URLs per long URL and silently falls back to the compact URL on failure.
+ */
+export async function shortenInviteUrl(longUrl: string): Promise<string> {
+  const cached = getCachedShortUrl(longUrl);
+  if (cached) return cached;
+
+  const encoded = encodeURIComponent(longUrl);
+  const endpoints = [
+    `https://is.gd/create.php?format=simple&url=${encoded}`,
+    `https://tinyurl.com/api-create.php?url=${encoded}`,
+  ];
+
+  for (const endpoint of endpoints) {
+    const result = await fetchShortUrlWithTimeout(endpoint);
+    if (result) {
+      saveShortUrlCache(longUrl, result);
+      return result;
+    }
+  }
+
+  return longUrl;
+}
+
+export function buildPersonalizedWhatsAppUrl(
+  guestName: string,
+  bhojanNote: string,
+  overrideInviteUrl?: string
+): string {
   const { blessing, couple, weddingDateSummary } = WEDDING_CONFIG;
   const trimmedName = guestName.trim();
   const trimmedBhojan = bhojanNote.trim();
-  const inviteUrl = buildPersonalizedInviteUrl(trimmedName, trimmedBhojan);
+  const inviteUrl = overrideInviteUrl || buildPersonalizedInviteUrl(trimmedName, trimmedBhojan);
 
   const lines = [
     blessing,
@@ -101,7 +219,7 @@ export function buildPersonalizedWhatsAppUrl(guestName: string, bhojanNote: stri
     `તારીખ: ${weddingDateSummary}`,
     ...(trimmedBhojan ? [`ભોજન સમારંભ માટે આમંત્રણ: ${trimmedBhojan}`] : []),
     '',
-    'આપની વ્યક્તિગત લગ્ન કંકોત્રી જોવા માટે નીચેની લિંક ખોલો:',
+    'આપની લગ્ન કંકોત્રી જોવા માટે નીચેની લિંક ખોલો:',
     inviteUrl,
   ];
 

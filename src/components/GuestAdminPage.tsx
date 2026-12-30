@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Check,
   ExternalLink,
+  Loader2,
   MessageCircle,
   Save,
   Trash2,
@@ -18,6 +19,7 @@ import {
   loadGuestList,
   openExternalInNewTab,
   saveGuestList,
+  shortenInviteUrl,
   type GuestEntry,
 } from '../utils/guestInvite';
 import { GoldDivider } from './WeddingMotifs';
@@ -34,6 +36,8 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
   const [guests, setGuests] = useState<GuestEntry[]>(() => loadGuestList());
   const [errorMsg, setErrorMsg] = useState('');
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [isShorteningForm, setIsShorteningForm] = useState(false);
+  const [shorteningGuestId, setShorteningGuestId] = useState<string | null>(null);
 
   // Ensure page scrolling is unlocked on the Admin page
   useEffect(() => {
@@ -77,11 +81,33 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
     addGuestEntry();
   };
 
-  const handleSaveAndShare = () => {
+  const shareGuestViaWhatsApp = async (name: string, bhojan: string) => {
+    const compactUrl = buildPersonalizedInviteUrl(name, bhojan);
+    const shareUrl = await shortenInviteUrl(compactUrl);
+    const whatsappUrl = buildPersonalizedWhatsAppUrl(name, bhojan, shareUrl);
+    openExternalInNewTab(whatsappUrl);
+  };
+
+  const handleSaveAndShare = async () => {
+    if (isShorteningForm) return;
     const entry = addGuestEntry();
     if (!entry) return;
-    const whatsappUrl = buildPersonalizedWhatsAppUrl(entry.name, entry.bhojan);
-    openExternalInNewTab(whatsappUrl);
+    setIsShorteningForm(true);
+    try {
+      await shareGuestViaWhatsApp(entry.name, entry.bhojan);
+    } finally {
+      setIsShorteningForm(false);
+    }
+  };
+
+  const handleShareExistingGuest = async (guest: GuestEntry) => {
+    if (shorteningGuestId === guest.id) return;
+    setShorteningGuestId(guest.id);
+    try {
+      await shareGuestViaWhatsApp(guest.name, guest.bhojan);
+    } finally {
+      setShorteningGuestId((curr) => (curr === guest.id ? null : curr));
+    }
   };
 
   const handleDeleteGuest = (id: string) => {
@@ -256,10 +282,20 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
               <button
                 type="button"
                 onClick={handleSaveAndShare}
-                className="flex min-h-[50px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1F6E4A] px-5 py-3 text-sm font-semibold text-[#FFFDF9] shadow-[0_8px_18px_rgba(31,110,74,0.22)] transition-colors hover:bg-[#175538] active:scale-[0.99]"
+                disabled={isShorteningForm}
+                className="flex min-h-[50px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1F6E4A] px-5 py-3 text-sm font-semibold text-[#FFFDF9] shadow-[0_8px_18px_rgba(31,110,74,0.22)] transition-colors hover:bg-[#175538] active:scale-[0.99] disabled:cursor-wait disabled:opacity-85"
               >
-                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>લિસ્ટમાં સેવ કરો અને WhatsApp પર શેર કરો</span>
+                {isShorteningForm ? (
+                  <>
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                    <span>લિંક ટૂંકી કરી રહ્યા છીએ...</span>
+                  </>
+                ) : (
+                  <>
+                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>લિસ્ટમાં સેવ કરો અને WhatsApp પર શેર કરો</span>
+                  </>
+                )}
               </button>
 
               <button
@@ -315,7 +351,7 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
             <div className="space-y-3">
               {guests.map((guest) => {
                 const inviteUrl = buildPersonalizedInviteUrl(guest.name, guest.bhojan);
-                const whatsappUrl = buildPersonalizedWhatsAppUrl(guest.name, guest.bhojan);
+                const isSharing = shorteningGuestId === guest.id;
 
                 return (
                   <div
@@ -335,15 +371,27 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                      <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#1F6E4A] px-3.5 py-2 text-xs font-semibold text-[#FFFDF9] transition-colors hover:bg-[#175538] sm:text-sm"
+                      <button
+                        type="button"
+                        onClick={() => handleShareExistingGuest(guest)}
+                        disabled={isSharing}
+                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1F6E4A] px-3.5 py-2 text-xs font-semibold text-[#FFFDF9] transition-colors hover:bg-[#175538] disabled:cursor-wait disabled:opacity-85 sm:text-sm"
                       >
-                        <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>WhatsApp શેર</span>
-                      </a>
+                        {isSharing ? (
+                          <>
+                            <Loader2
+                              className="h-4 w-4 shrink-0 animate-spin"
+                              aria-hidden="true"
+                            />
+                            <span>ટૂંકી લિંક...</span>
+                          </>
+                        ) : (
+                          <>
+                            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>WhatsApp શેર</span>
+                          </>
+                        )}
+                      </button>
 
                       <a
                         href={inviteUrl}
