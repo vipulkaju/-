@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Hind Vadodara", "Noto Sans Gujarati", system-ui, sans-serif;
+  --font-body: "Noto Sans Gujarati", "Hind Vadodara", system-ui, sans-serif;
+  --color-ivory: #FAF6F0;
+  --color-ivory-soft: #F3ECE2;
+  --color-ivory-card: #FFFDF9;
+  --color-maroon: #6B1D2B;
+  --color-maroon-deep: #4E121D;
+  --color-maroon-soft: #8A2C3C;
+  --color-gold: #B68D40;
+  --color-gold-light: #D5B56E;
+  --color-gold-muted: #9C7834;
+  --color-ink: #2B1E1A;
+  --color-ink-muted: #6E5852;
+  --color-rule: #E4D7C5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    font-family: var(--font-body);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(182, 141, 64, 0.06), transparent 42%),
+      radial-gradient(circle at 88% 36%, rgba(107, 29, 43, 0.045), transparent 40%),
+      radial-gradient(circle at 20% 78%, rgba(182, 141, 64, 0.055), transparent 45%);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+}
+
+.paper-grain {
+  background-image: radial-gradient(rgba(107, 29, 43, 0.028) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+@keyframes goldShimmerSweep {
+  0% {
+    background-position: -140% center;
+  }
+  100% {
+    background-position: 240% center;
+  }
+}
+
+.gold-shimmer-text {
+  background-image: linear-gradient(
+    110deg,
+    #6B1D2B 0%,
+    #8E2C3B 26%,
+    #C6983E 48%,
+    #E6C574 54%,
+    #8E2C3B 72%,
+    #6B1D2B 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-top: 0.08em;
+  padding-bottom: 0.1em;
+  margin-top: -0.08em;
+  margin-bottom: -0.1em;
+  animation: goldShimmerSweep 5.2s linear infinite;
+}
+
+.gold-shimmer-deep {
+  background-image: linear-gradient(
+    110deg,
+    #4E121D 0%,
+    #7B2231 28%,
+    #C3933A 50%,
+    #7B2231 72%,
+    #4E121D 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-top: 0.08em;
+  padding-bottom: 0.1em;
+  margin-top: -0.08em;
+  margin-bottom: -0.1em;
+  animation: goldShimmerSweep 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .gold-shimmer-text,
+  .gold-shimmer-deep {
+    animation: none;
+    background-image: none;
+    color: #6B1D2B;
+  }
+}

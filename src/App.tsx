@@ -1,0 +1,156 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { WEDDING_CONFIG, type WeddingEvent } from './config/weddingConfig';
+import { type CalendarEventPayload } from './utils/calendar';
+import { ScrollRibbonAndRing } from './components/ScrollRibbonAndRing';
+import { HeroSection } from './components/HeroSection';
+import { CoupleRevealSection } from './components/CoupleRevealSection';
+import { WeddingTimeline } from './components/WeddingTimeline';
+import { VenueFooter } from './components/VenueFooter';
+import { CalendarModal } from './components/CalendarModal';
+import { OpeningRibbonReveal } from './components/OpeningRibbonReveal';
+import { GuestAdminPage } from './components/GuestAdminPage';
+import { parseInviteParams, type InviteParams } from './utils/guestInvite';
+
+function resetScrollToTop() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  } catch {
+    window.scrollTo(0, 0);
+  }
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+export default function App() {
+  const [inviteParams, setInviteParams] = useState<InviteParams>(() => parseInviteParams());
+  const [isInvitationOpened, setIsInvitationOpened] = useState(false);
+  const [calendarSelection, setCalendarSelection] = useState<{
+    payload: CalendarEventPayload;
+    filename: string;
+  } | null>(null);
+
+  // Sync URL query params on browser back/forward navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      setInviteParams(parseInviteParams());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleOpenAdmin = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.search = '?admin=true';
+    window.history.pushState({}, '', url.toString());
+    setInviteParams(parseInviteParams());
+    resetScrollToTop();
+  }, []);
+
+  const handleExitAdmin = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.search = '';
+    window.history.pushState({}, '', url.toString());
+    setInviteParams(parseInviteParams());
+    setIsInvitationOpened(false);
+    resetScrollToTop();
+  }, []);
+
+  // Disable browser scroll restoration and start cleanly from the very top on every load/refresh
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    resetScrollToTop();
+  }, []);
+
+  const handleInvitationOpened = useCallback(() => {
+    resetScrollToTop();
+    setIsInvitationOpened(true);
+    window.requestAnimationFrame(() => {
+      resetScrollToTop();
+    });
+  }, []);
+
+  const handleOpenMainCalendar = () => {
+    setCalendarSelection({
+      payload: {
+        title: WEDDING_CONFIG.calendarMain.title,
+        description: WEDDING_CONFIG.calendarMain.description,
+        location: WEDDING_CONFIG.calendarMain.location,
+        startISO: WEDDING_CONFIG.calendarMain.startISO,
+        endISO: WEDDING_CONFIG.calendarMain.endISO,
+      },
+      filename: 'gaurang-priya-shubh-lagna.ics',
+    });
+  };
+
+  const handleSelectEventForCalendar = (event: WeddingEvent) => {
+    setCalendarSelection({
+      payload: {
+        title: `${event.title} — ${WEDDING_CONFIG.couple.groomFirstName} ${WEDDING_CONFIG.couple.connector} ${WEDDING_CONFIG.couple.brideFirstName}`,
+        description: [event.subtitle, event.attireNote, event.mapsUrl ? `લોકેશન: ${event.mapsUrl}` : '']
+          .filter(Boolean)
+          .join('. '),
+        location: `${event.venue}, ${event.address}`,
+        startISO: event.startISO,
+        endISO: event.endISO,
+      },
+      filename: `gaurang-priya-${event.id}.ics`,
+    });
+  };
+
+  if (inviteParams.isAdmin) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <GuestAdminPage onExitAdmin={handleExitAdmin} />
+      </MotionConfig>
+    );
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <main className="paper-grain relative min-h-screen w-full bg-[#FAF6F0] text-[#2B1E1A]">
+        {/* Royal opening ribbon reveal overlay shown on initial load */}
+        {!isInvitationOpened && (
+          <OpeningRibbonReveal
+            onOpened={handleInvitationOpened}
+            showAdminTrigger={!inviteParams.isSharedGuestView}
+            onOpenAdmin={handleOpenAdmin}
+          />
+        )}
+
+        {/* Clean floating wedding ring tucked on the right edge */}
+        <ScrollRibbonAndRing />
+
+        {/* 1. Opening Hero Section (શરૂઆતનો ભાગ) */}
+        <HeroSection
+          isRevealed={isInvitationOpened}
+          guestName={inviteParams.guestName}
+        />
+
+        {/* 2. Playful Couple Reveal Section (વર-વધૂ પરિચય) */}
+        <CoupleRevealSection />
+
+        {/* 3. Wedding Itinerary / Vertical Timeline (લગ્નના શુભ પ્રસંગો) */}
+        <WeddingTimeline
+          onSelectEventForCalendar={handleSelectEventForCalendar}
+          bhojanNote={inviteParams.bhojanNote}
+        />
+
+        {/* 4. Venue & Action Footer (સ્થળ અને બટન્સ) */}
+        <VenueFooter onOpenMainCalendar={handleOpenMainCalendar} />
+
+        {/* Calendar Save Sheet (Google Calendar + .ics Download) */}
+        <CalendarModal
+          event={calendarSelection?.payload ?? null}
+          filename={calendarSelection?.filename ?? 'wedding-invite.ics'}
+          onClose={() => setCalendarSelection(null)}
+        />
+      </main>
+    </MotionConfig>
+  );
+}
