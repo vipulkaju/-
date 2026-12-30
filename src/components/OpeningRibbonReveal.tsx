@@ -62,6 +62,36 @@ export function OpeningRibbonReveal({
     // Start background wedding music synchronously inside the user gesture (mobile-safe autoplay)
     onStartMusic?.();
 
+    // Request immersive fullscreen on Android Chrome (safe silent fallback on iOS Safari/iframes)
+    try {
+      const rootEl = document.documentElement as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void> | void;
+      };
+      if (!document.fullscreenElement) {
+        if (typeof rootEl.requestFullscreen === 'function') {
+          const maybePromise = rootEl.requestFullscreen({ navigationUI: 'hide' });
+          if (maybePromise && typeof maybePromise.catch === 'function') {
+            maybePromise.catch(() => {
+              // Retry without options for older Android WebViews if needed
+              try {
+                const retry = rootEl.requestFullscreen();
+                if (retry && typeof retry.catch === 'function') retry.catch(() => {});
+              } catch {
+                // Silent fallback
+              }
+            });
+          }
+        } else if (typeof rootEl.webkitRequestFullscreen === 'function') {
+          const maybePromise = rootEl.webkitRequestFullscreen();
+          if (maybePromise && typeof maybePromise.catch === 'function') {
+            maybePromise.catch(() => {});
+          }
+        }
+      }
+    } catch {
+      // Silently ignore on unsupported browsers or sandboxed iframes
+    }
+
     // Reset immediately before parting the cover doors
     try {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });

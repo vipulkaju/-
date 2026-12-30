@@ -155,7 +155,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="paper-grain relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FAF6F0] text-[#2B1E1A]">
+      <main className="paper-grain relative min-h-[100dvh] w-full overflow-x-clip bg-[#FAF6F0] text-[#2B1E1A]">
         {/* Royal opening ribbon reveal overlay shown on initial load */}
         {!isInvitationOpened && (
           <OpeningRibbonReveal

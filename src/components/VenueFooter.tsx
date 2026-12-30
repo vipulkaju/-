@@ -24,7 +24,7 @@ export function VenueFooter({ onOpenMainCalendar }: VenueFooterProps) {
         className="h-1 w-full bg-gradient-to-r from-[#4E121D] via-[#D5B56E] to-[#4E121D]"
       />
 
-      <div className="mx-auto w-full max-w-6xl px-5 pt-16 pb-14 sm:px-8 sm:pt-24 sm:pb-16 lg:px-12">
+      <div className="mx-auto w-full max-w-6xl px-5 pt-16 pb-[max(3.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-24 sm:pb-[max(4rem,env(safe-area-inset-bottom))] lg:px-12">
         {/* Heading */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}

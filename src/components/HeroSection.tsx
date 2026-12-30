@@ -78,7 +78,7 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
       {/* Main Centered Welcome Content */}
       <motion.div
         style={{ y: textY, opacity: textOpacity }}
-        className="relative z-20 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-6 pt-12 pb-16 text-center will-change-transform sm:px-10 sm:pt-14 sm:pb-18"
+        className="relative z-20 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-6 pt-[max(3rem,env(safe-area-inset-top))] pb-16 text-center will-change-transform sm:px-10 sm:pt-[max(3.5rem,env(safe-area-inset-top))] sm:pb-18"
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 14 }}
