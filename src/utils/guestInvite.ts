@@ -31,19 +31,40 @@ const BHOJAN_LABEL_TO_CODE: Record<string, string> = {
 
 const memoryShortUrlCache = new Map<string, string>();
 
+export function isBlockedShortUrl(value?: string): boolean {
+  if (!value) return false;
+  return /is\.gd/i.test(value);
+}
+
 function loadShortUrlCache(): Record<string, string> {
   if (typeof window === 'undefined') return {};
   try {
     const raw = window.localStorage.getItem(SHORT_URL_CACHE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+    if (!parsed || typeof parsed !== 'object') return {};
+
+    // Purge any previously saved is.gd links automatically
+    const cleaned: Record<string, string> = {};
+    let changed = false;
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof v === 'string' && !isBlockedShortUrl(v) && isValidShortUrl(v)) {
+        cleaned[k] = v;
+      } else {
+        changed = true;
+      }
+    }
+    if (changed) {
+      window.localStorage.setItem(SHORT_URL_CACHE_KEY, JSON.stringify(cleaned));
+    }
+    return cleaned;
   } catch {
     return {};
   }
 }
 
 function saveShortUrlCache(longUrl: string, shortUrl: string): void {
+  if (isBlockedShortUrl(shortUrl)) return;
   memoryShortUrlCache.set(longUrl, shortUrl);
   if (typeof window === 'undefined') return;
   try {
@@ -57,7 +78,13 @@ function saveShortUrlCache(longUrl: string, shortUrl: string): void {
 
 function getCachedShortUrl(longUrl: string): string | null {
   const inMemory = memoryShortUrlCache.get(longUrl);
-  if (inMemory) return inMemory;
+  if (inMemory) {
+    if (isBlockedShortUrl(inMemory)) {
+      memoryShortUrlCache.delete(longUrl);
+    } else {
+      return inMemory;
+    }
+  }
   const persisted = loadShortUrlCache()[longUrl];
   if (persisted && isValidShortUrl(persisted)) {
     memoryShortUrlCache.set(longUrl, persisted);
@@ -68,7 +95,7 @@ function getCachedShortUrl(longUrl: string): string | null {
 
 function isValidShortUrl(value: string): boolean {
   const trimmed = value.trim();
-  return /^https?:\/\/[^\s]+$/i.test(trimmed) && trimmed.length < 120;
+  return /^https?:\/\/[^\s]+$/i.test(trimmed) && trimmed.length < 120 && !isBlockedShortUrl(trimmed);
 }
 
 function decodeBhojanParam(raw: string): string {
@@ -113,15 +140,30 @@ export function loadGuestList(): GuestEntry[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is GuestEntry =>
-        Boolean(item) &&
-        typeof item.id === 'string' &&
-        typeof item.name === 'string' &&
-        typeof item.bhojan === 'string' &&
-        typeof item.createdAt === 'number' &&
-        (item.shortUrl === undefined || typeof item.shortUrl === 'string')
-    );
+    let purgedBlocked = false;
+    const valid = parsed
+      .filter(
+        (item): item is GuestEntry =>
+          Boolean(item) &&
+          typeof item.id === 'string' &&
+          typeof item.name === 'string' &&
+          typeof item.bhojan === 'string' &&
+          typeof item.createdAt === 'number' &&
+          (item.shortUrl === undefined || typeof item.shortUrl === 'string')
+      )
+      .map((item) => {
+        if (item.shortUrl && isBlockedShortUrl(item.shortUrl)) {
+          purgedBlocked = true;
+          const { shortUrl: _removed, ...rest } = item;
+          return rest;
+        }
+        return item;
+      });
+
+    if (purgedBlocked) {
+      saveGuestList(valid);
+    }
+    return valid;
   } catch {
     return [];
   }

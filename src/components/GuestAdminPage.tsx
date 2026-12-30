@@ -16,6 +16,7 @@ import { WEDDING_CONFIG } from '../config/weddingConfig';
 import {
   buildPersonalizedInviteUrl,
   buildPersonalizedWhatsAppUrl,
+  isBlockedShortUrl,
   loadGuestList,
   openExternalInNewTab,
   saveGuestList,
@@ -91,12 +92,13 @@ export function GuestAdminPage({ onExitAdmin }: GuestAdminPageProps) {
 
   const shareGuestViaWhatsApp = async (entry: GuestEntry) => {
     const compactUrl = buildPersonalizedInviteUrl(entry.name, entry.bhojan);
-    let finalUrl = entry.shortUrl?.trim() || '';
+    const cachedUrl = entry.shortUrl?.trim() || '';
+    let finalUrl = cachedUrl && !isBlockedShortUrl(cachedUrl) ? cachedUrl : '';
 
     if (!finalUrl) {
       const result = await shortenInviteUrl(compactUrl);
       finalUrl = result.shortUrl;
-      if (result.shortened) {
+      if (result.shortened && !isBlockedShortUrl(result.shortUrl)) {
         updateGuestShortUrl(entry.id, result.shortUrl);
       }
     }

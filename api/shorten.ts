@@ -26,7 +26,11 @@ function isValidTargetUrl(raw: string): string | null {
 
 function isValidShortUrl(value: string): boolean {
   const trimmed = value.trim();
-  return /^https?:\/\/[^\s]+$/i.test(trimmed) && trimmed.length < 120;
+  return (
+    /^https?:\/\/[^\s]+$/i.test(trimmed) &&
+    trimmed.length < 120 &&
+    !/is\.gd/i.test(trimmed)
+  );
 }
 
 async function fetchShortenerText(endpoint: string, timeoutMs = 5000): Promise<string | null> {
@@ -54,8 +58,8 @@ export async function shortenUrlOnServer(targetUrl: string): Promise<{
 }> {
   const encoded = encodeURIComponent(targetUrl);
   const providers = [
-    `https://is.gd/create.php?format=simple&url=${encoded}`,
     `https://tinyurl.com/api-create.php?url=${encoded}`,
+    `https://clck.ru/--?url=${encoded}`,
   ];
 
   for (const endpoint of providers) {
