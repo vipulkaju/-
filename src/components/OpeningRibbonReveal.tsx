@@ -96,7 +96,9 @@ export function OpeningRibbonReveal({
       initial={{ opacity: 1 }}
       animate={prefersReducedMotion && isOpening ? { opacity: 0 } : { opacity: 1 }}
       transition={{ duration: 0.25 }}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden select-none"
+      className={`fixed inset-0 z-[100] flex h-[100dvh] w-[100vw] flex-col items-center justify-center overflow-hidden select-none ${
+        isOpening ? 'bg-transparent' : 'bg-[#FCF7F0]'
+      }`}
     >
       {/* Left 100% solid opaque champagne/blush brocade panel */}
       <motion.div
@@ -165,8 +167,12 @@ export function OpeningRibbonReveal({
       )}
 
       {/* Main vertical royal card + interactive pull-to-open realistic satin ribbon */}
-      <div className="relative z-10 flex w-full flex-col items-center justify-center px-4 py-6 sm:py-8">
-        {/* Tall centered solid soft blush-ivory royal card */}
+      <div
+        className={`relative z-10 flex h-full w-full flex-col items-center justify-center overflow-hidden px-0 py-0 md:h-auto md:bg-transparent md:px-4 md:py-8 ${
+          isOpening ? 'bg-transparent' : 'bg-[#FCF7F0]'
+        }`}
+      >
+        {/* Full-bleed edge-to-edge solid blush-ivory cover on mobile; framed heirloom card on md+ desktop */}
         <motion.div
           initial={{ opacity: 0, y: 18, scale: 0.97 }}
           animate={
@@ -175,21 +181,21 @@ export function OpeningRibbonReveal({
               : { opacity: 1, y: 0, scale: 1 }
           }
           transition={{ duration: isOpening ? 0.45 : 0.8, ease: EASE_ROYAL }}
-          className="relative flex w-[min(88vw,388px)] flex-col items-center justify-between overflow-hidden rounded-2xl border border-[#CFA65D]/55 bg-[#FCF7F0] px-6 py-7 text-center shadow-[0_24px_64px_rgba(122,74,56,0.18)] sm:w-[420px] sm:px-9 sm:py-9"
+          className="relative flex w-full flex-col items-center justify-center overflow-hidden rounded-none border-0 bg-[#FCF7F0] px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-6 text-center shadow-none md:w-[420px] md:justify-between md:rounded-2xl md:border md:border-[#CFA65D]/55 md:px-9 md:py-9 md:shadow-[0_24px_64px_rgba(122,74,56,0.18)]"
         >
           {/* Soft champagne-peach interior silk glow layer (100% solid opaque card underneath) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFFDFB] via-[#FCF6EE] to-[#F7EADF]"
           />
-          {/* Fine inner double rose-gold frame */}
+          {/* Fine inner double rose-gold frame (desktop md+ only so mobile stays pure edge-to-edge) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#D4AF6A]/45"
+            className="pointer-events-none absolute inset-2.5 hidden rounded-xl border border-[#D4AF6A]/45 md:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-3.5 rounded-lg border border-[#C98E88]/20"
+            className="pointer-events-none absolute inset-3.5 hidden rounded-lg border border-[#C98E88]/20 md:block"
           />
 
           {/* 1. Top Text: "જય શ્રી ચામુંડા માં" (animated fade-in + subtle golden shimmer) */}

@@ -44,7 +44,7 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
     <section
       ref={heroRef}
       id="hero"
-      className="relative flex min-h-[100svh] w-full flex-col overflow-hidden"
+      className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden"
     >
       {/* Atmospheric heritage palace courtyard background with soft ivory editorial veil */}
       <motion.div
@@ -69,10 +69,10 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(250,246,240,0.88)_0%,rgba(250,246,240,0.4)_60%,rgba(250,246,240,0.92)_100%)]" />
       </motion.div>
 
-      {/* Top delicate hairline arch corner accents (desktop + mobile heirloom card frame) */}
+      {/* Top delicate hairline arch corner accents (md+ desktop only for edge-to-edge mobile) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-4 z-10 rounded-[2rem] border border-[#B68D40]/28 sm:inset-6 lg:inset-8"
+        className="pointer-events-none absolute inset-6 z-10 hidden rounded-[2rem] border border-[#B68D40]/28 md:block lg:inset-8"
       />
 
       {/* Main Centered Welcome Content */}

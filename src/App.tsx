@@ -29,6 +29,13 @@ export default function App() {
   const [inviteParams, setInviteParams] = useState<InviteParams>(() => parseInviteParams());
   const [isInvitationOpened, setIsInvitationOpened] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [isStandalone] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true
+    );
+  });
   const [calendarSelection, setCalendarSelection] = useState<{
     payload: CalendarEventPayload;
     filename: string;
@@ -148,12 +155,12 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="paper-grain relative min-h-screen w-full bg-[#FAF6F0] text-[#2B1E1A]">
+      <main className="paper-grain relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FAF6F0] text-[#2B1E1A]">
         {/* Royal opening ribbon reveal overlay shown on initial load */}
         {!isInvitationOpened && (
           <OpeningRibbonReveal
             onOpened={handleInvitationOpened}
-            showAdminTrigger={!inviteParams.isSharedGuestView}
+            showAdminTrigger={!inviteParams.isSharedGuestView && !isStandalone}
             onOpenAdmin={handleOpenAdmin}
             onStartMusic={handleStartMusic}
           />

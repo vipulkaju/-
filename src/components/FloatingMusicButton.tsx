@@ -13,7 +13,7 @@ export function FloatingMusicButton({ isPlaying, onToggle }: FloatingMusicButton
       initial={{ opacity: 0, scale: 0.75, y: -10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 0.55, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed top-4 right-4 z-[70] sm:top-5 sm:right-5"
+      className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-[70] sm:top-5 sm:right-5"
     >
       {/* Soft pulsing golden halo when music is actively playing */}
       {isPlaying && (

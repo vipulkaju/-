@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "ગૌરાંગ સંગ પ્રિયા — શુભ લગ્ન આમંત્રણ",
+  "short_name": "લગ્ન આમંત્રણ",
+  "description": "॥ શ્રી ગણેશાય નમઃ ॥ ગૌરાંગ અને પ્રિયાના શુભ લગ્ન પ્રસંગે આપ સૌને સ્નેહભર્યું આમંત્રણ છે. ૧૧ માર્ચ, ૨૦૨૭ · સુરત, ગુજરાત.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#FAF6F0",
+  "background_color": "#FAF6F0",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
