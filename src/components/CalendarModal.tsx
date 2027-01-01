@@ -57,26 +57,28 @@ export function CalendarModal({ event, filename, onClose }: CalendarModalProps) 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 32, scale: 0.98 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-md rounded-t-3xl border border-[#E4D7C5] bg-[#FFFDF9] p-6 pb-8 shadow-2xl sm:rounded-3xl sm:p-7"
+            className="royal-mandala-bg relative z-10 w-full max-w-md overflow-hidden rounded-t-3xl border border-[#B2B9C4]/90 bg-[#DDE0E4] p-6 pb-8 shadow-2xl sm:rounded-3xl sm:p-7"
           >
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#E8EBEE]/70 backdrop-blur-[2px]" />
+            <div className="relative z-10">
             {/* Mobile grab handle */}
             <div
               aria-hidden="true"
-              className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-[#E4D7C5] sm:hidden"
+              className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-[#AAB2BE]/80 sm:hidden"
             />
 
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold text-[#9C7834]">
+                <p className="gold-foil-3d-body text-xs font-bold">
                   {WEDDING_CONFIG.actions.calendarButton}
                 </p>
                 <h3
                   id="calendar-modal-title"
-                  className="mt-1 font-display text-xl font-bold text-[#4E121D]"
+                  className="gold-foil-3d mt-1 font-display text-xl font-extrabold"
                 >
                   {event.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#6E5852]">
+                <p className="gold-foil-3d-body mt-1 text-xs font-medium leading-relaxed">
                   {event.location}
                 </p>
               </div>
@@ -84,7 +86,7 @@ export function CalendarModal({ event, filename, onClose }: CalendarModalProps) 
                 type="button"
                 onClick={onClose}
                 aria-label={WEDDING_CONFIG.actions.closeLabel}
-                className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6E5852] transition-colors hover:bg-[#F3ECE2] hover:text-[#4E121D]"
+                className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-[#5A3B0A] transition-colors hover:bg-[#A97A22]/15 hover:text-[#4D3106]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -96,25 +98,26 @@ export function CalendarModal({ event, filename, onClose }: CalendarModalProps) 
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onClose}
-                className="flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl bg-[#6B1D2B] px-5 py-3 text-sm font-semibold text-[#FFFDF9] transition-colors hover:bg-[#4E121D]"
+                className="flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-[#5C3D0A] via-[#7A5311] to-[#5C3D0A] px-5 py-3 text-sm font-bold text-[#FFF4D4] shadow-[0_6px_16px_rgba(92,58,10,0.28)] transition-all hover:brightness-110"
               >
                 <span className="flex items-center gap-3">
-                  <Calendar className="h-4 w-4 shrink-0 text-[#E6CB88]" aria-hidden="true" />
-                  <span>{WEDDING_CONFIG.actions.googleCalendarOption}</span>
+                  <Calendar className="h-4 w-4 shrink-0 text-[#F7DF9E]" aria-hidden="true" />
+                  <span className="gold-foil-3d-light">{WEDDING_CONFIG.actions.googleCalendarOption}</span>
                 </span>
-                <ExternalLink className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4 shrink-0 text-[#F7DF9E]" aria-hidden="true" />
               </a>
 
               <button
                 type="button"
                 onClick={handleDownloadIcs}
-                className="flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#D8C7AF] bg-[#FAF6F0] px-5 py-3 text-sm font-semibold text-[#4E121D] transition-colors hover:border-[#B68D40] hover:bg-[#F3ECE2]"
+                className="flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#ACB4BF] bg-[#E5E8EC]/90 px-5 py-3 text-sm font-bold transition-colors hover:bg-[#D5DAE1]"
               >
                 <span className="flex items-center gap-3">
-                  <Download className="h-4 w-4 shrink-0 text-[#B68D40]" aria-hidden="true" />
-                  <span>{WEDDING_CONFIG.actions.icsDownloadOption}</span>
+                  <Download className="h-4 w-4 shrink-0 text-[#6B470B]" aria-hidden="true" />
+                  <span className="gold-foil-3d-body">{WEDDING_CONFIG.actions.icsDownloadOption}</span>
                 </span>
               </button>
+            </div>
             </div>
           </motion.div>
         </div>

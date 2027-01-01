@@ -4,6 +4,8 @@ import { CalendarPlus, Clock, ExternalLink, MapPin, Sparkles, Utensils } from 'l
 import { WEDDING_CONFIG, type WeddingEvent } from '../config/weddingConfig';
 import { GoldDivider } from './WeddingMotifs';
 import { AnimatedWords } from './AnimatedText';
+import { GoldenHeadingAura, MarigoldToranGarlands } from './RoyalPalaceDecor';
+import { EventCardLiveBackdrop } from './EventCardLiveBackdrop';
 
 interface WeddingTimelineProps {
   onSelectEventForCalendar: (event: WeddingEvent) => void;
@@ -371,8 +373,30 @@ function EventMedia({ event }: { event: WeddingEvent }) {
           referrerPolicy="no-referrer"
           loading="lazy"
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className="royal-ken-burns h-full w-full object-cover object-center"
         />
+        {/* Warm golden palace sunlight glow */}
+        <div
+          aria-hidden="true"
+          className="royal-glow-pulse pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(255,222,148,0.38),transparent_62%)]"
+        />
+        {/* Subtle festive sparkles */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {MANDAP_SPARKLES.map((dot, idx) => (
+            <span
+              key={idx}
+              style={{
+                top: dot.top,
+                left: dot.left,
+                width: dot.size,
+                height: dot.size,
+                animationDuration: `${dot.duration + 1.4}s`,
+                animationDelay: `${dot.delay}s`,
+              }}
+              className="royal-sparkle-rise absolute rounded-full bg-[#FFF0B8] shadow-[0_0_8px_2px_rgba(255,208,108,0.78)] will-change-transform"
+            />
+          ))}
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#2B1E1A]/28 to-transparent"
@@ -429,7 +453,9 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
       className="relative w-full px-5 py-20 sm:px-8 sm:py-28 lg:px-12"
       aria-labelledby="timeline-heading"
     >
-      <div className="mx-auto w-full max-w-6xl">
+      {/* Exact cover-page soft blush-golden warmth across the entire timeline */}
+      <div aria-hidden="true" className="royal-cover-glow pointer-events-none absolute inset-0" />
+      <div className="relative z-10 mx-auto w-full max-w-6xl">
         {/* Section Heading */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -441,18 +467,23 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
           <AnimatedWords
             as="p"
             text={WEDDING_CONFIG.sectionTitles.timelineEyebrow}
+            shimmer="foil-sub"
             delay={0.05}
             stagger={0.05}
-            className="text-xs font-semibold tracking-widest text-[#9C7834] sm:text-sm"
+            className="text-xs font-bold tracking-widest sm:text-sm"
           />
-          <AnimatedWords
-            as="h2"
-            id="timeline-heading"
-            text={WEDDING_CONFIG.sectionTitles.timelineHeading}
-            delay={0.14}
-            stagger={0.06}
-            className="mt-2.5 font-display text-[clamp(2rem,5vw,3.1rem)] font-bold leading-tight text-[#4E121D]"
-          />
+          <div className="relative isolate">
+            <GoldenHeadingAura compact />
+            <AnimatedWords
+              as="h2"
+              id="timeline-heading"
+              text={WEDDING_CONFIG.sectionTitles.timelineHeading}
+              shimmer="foil"
+              delay={0.14}
+              stagger={0.06}
+              className="mt-2.5 font-display text-[clamp(2rem,5vw,3.1rem)] font-extrabold leading-tight"
+            />
+          </div>
           <motion.div
             initial={{ opacity: 0, scaleX: 0.4 }}
             whileInView={{ opacity: 1, scaleX: 1 }}
@@ -465,9 +496,10 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
           <AnimatedWords
             as="p"
             text={WEDDING_CONFIG.sectionTitles.timelineSubheading}
+            shimmer="foil-body"
             delay={0.28}
             stagger={0.032}
-            className="text-sm leading-relaxed text-[#6E5852] sm:text-base"
+            className="text-sm font-medium leading-relaxed sm:text-base"
           />
         </motion.div>
 
@@ -476,7 +508,7 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
           {/* Center hairline axis on desktop, left hairline axis on mobile */}
           <div
             aria-hidden="true"
-            className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-transparent via-[#B68D40]/55 to-transparent lg:left-1/2 lg:-translate-x-1/2"
+            className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-transparent via-[#A97A22]/70 to-transparent lg:left-1/2 lg:-translate-x-1/2"
           />
 
           <div className="flex flex-col gap-10 sm:gap-14 lg:gap-16">
@@ -490,9 +522,9 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                   {/* Gold diamond timeline marker */}
                   <div
                     aria-hidden="true"
-                    className="absolute top-7 left-4 z-20 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border border-[#B68D40] bg-[#FAF6F0] lg:top-1/2 lg:left-1/2 lg:-translate-y-1/2"
+                    className="absolute top-7 left-4 z-20 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border border-[#A8B0BC] bg-[#DDE0E4] shadow-[0_2px_6px_rgba(40,46,56,0.18)] lg:top-1/2 lg:left-1/2 lg:-translate-y-1/2"
                   >
-                    <span className="h-2 w-2 rotate-45 bg-[#6B1D2B]" />
+                    <span className="h-2 w-2 rotate-45 bg-[#7A0B14]" />
                   </div>
 
                   {/* Card slot (alternating left/right on lg) */}
@@ -509,35 +541,65 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                       isEven ? 'lg:col-start-1' : 'lg:col-start-2'
                     }`}
                   >
-                    <div className="overflow-hidden rounded-2xl border border-[#E4D7C5] bg-[#FFFDF9] shadow-[0_10px_30px_rgba(78,18,29,0.06)] transition-shadow duration-300 hover:shadow-[0_16px_40px_rgba(78,18,29,0.1)]">
-                      <EventMedia event={event} />
+                    <div className="royal-card-3d royal-mandala-bg relative rounded-2xl border border-[#B2B9C4]/90 bg-[#DDE0E4]">
+                      <div className="relative">
+                        <div className="relative overflow-hidden rounded-t-2xl">
+                          <EventMedia event={event} />
+                          {/* Subtle sweeping golden shimmer across photo edge */}
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 overflow-hidden"
+                          >
+                            <div
+                              className="royal-rim-shimmer absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-[#FBE6A2]/28 to-transparent"
+                              style={{ animationDelay: `${index * 1.4}s` }}
+                            />
+                          </div>
+                          {/* Delicate royal double gold hairline inner frame */}
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-2 z-10 rounded-xl border border-[#E6CB88]/55 shadow-[inset_0_0_10px_rgba(230,203,136,0.22)]"
+                          />
+                        </div>
+                        {/* Unclipped 3D swaying marigold torans & brass bells */}
+                        <MarigoldToranGarlands variant="card" />
+                      </div>
 
-                      <div className="p-5 sm:p-7">
+                      <div className="relative overflow-hidden rounded-b-2xl p-5 sm:p-7">
+                        {/* Soft cool silver translucent layer so event text, date, time & location stay crystal clear */}
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-b-2xl bg-[#E8EBEE]/66 backdrop-blur-[2px]" />
+                        <div aria-hidden="true" className="royal-cover-glow pointer-events-none absolute inset-0 rounded-b-2xl" />
+                        {/* Tailored lightweight live ambient effect matching each wedding event */}
+                        <EventCardLiveBackdrop accentStyle={event.accentStyle} />
+                        <div className="relative z-10">
                         {/* Quiet unboxed kicker + day/date metadata with word-by-word reveal */}
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#9C7834] sm:text-[13px]">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-bold sm:text-[13px]">
                           <AnimatedWords
                             as="span"
                             text={event.orderLabel}
+                            shimmer="foil-body"
                             delay={0.06}
                             stagger={0.04}
                             className="inline-block"
                           />
-                          <span aria-hidden="true" className="text-[#C9A255]">
+                          <span aria-hidden="true" className="text-[#A97A22]">
                             ·
                           </span>
                           <AnimatedWords
                             as="span"
                             text={event.day}
+                            shimmer="foil-body"
                             delay={0.12}
                             stagger={0.04}
                             className="inline-block"
                           />
-                          <span aria-hidden="true" className="text-[#C9A255]">
+                          <span aria-hidden="true" className="text-[#A97A22]">
                             ·
                           </span>
                           <AnimatedWords
                             as="span"
                             text={event.date}
+                            shimmer="foil-body"
                             delay={0.16}
                             stagger={0.045}
                             className="inline-block tabular-nums"
@@ -547,16 +609,18 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                         <AnimatedWords
                           as="h3"
                           text={event.title}
+                          shimmer="foil"
                           delay={0.18}
                           stagger={0.055}
-                          className="mt-2 font-display text-2xl font-bold leading-snug text-[#4E121D] sm:text-[1.75rem]"
+                          className="mt-2 font-display text-2xl font-extrabold leading-snug sm:text-[1.75rem]"
                         />
                         <AnimatedWords
                           as="p"
                           text={event.subtitle}
+                          shimmer="foil-body"
                           delay={0.26}
                           stagger={0.038}
-                          className="mt-1 text-sm text-[#6E5852] sm:text-[15px]"
+                          className="mt-1 text-sm font-medium sm:text-[15px]"
                         />
 
                         {event.id === 'bhojan-samarambh' && trimmedBhojanNote ? (
@@ -565,13 +629,13 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, amount: 'some' }}
                             transition={{ duration: 0.55, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                            className="mt-3.5 inline-flex items-center gap-2 rounded-xl border border-[#C9A255]/55 bg-[#FAF2E2] px-3.5 py-2 text-xs font-semibold text-[#6B1D2B] shadow-[0_2px_10px_rgba(182,141,64,0.12)] sm:text-sm"
+                            className="mt-3.5 inline-flex items-center gap-2 rounded-xl border border-[#B0B7C2]/90 bg-[#E2E6EB]/92 px-3.5 py-2 text-xs font-bold shadow-[0_2px_10px_rgba(40,46,56,0.12)] sm:text-sm"
                           >
                             <Utensils
-                              className="h-3.5 w-3.5 shrink-0 text-[#9C7834]"
+                              className="h-3.5 w-3.5 shrink-0 text-[#6B470B]"
                               aria-hidden="true"
                             />
-                            <span>ભોજન સમારંભ માટે આમંત્રણ: {trimmedBhojanNote}</span>
+                            <span className="gold-foil-3d-body">ભોજન સમારંભ માટે આમંત્રણ: {trimmedBhojanNote}</span>
                           </motion.div>
                         ) : null}
 
@@ -581,19 +645,20 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true, amount: 'some' }}
                           transition={{ duration: 0.65, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                          className="mt-5 space-y-2.5 border-t border-[#EAE0D2] pt-4 text-sm text-[#2B1E1A] sm:text-[15px]"
+                          className="mt-5 space-y-2.5 border-t border-[#C99D44]/45 pt-4 text-sm sm:text-[15px]"
                         >
                           <div className="flex items-start gap-2.5">
                             <Clock
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[#B68D40]"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#8E6214]"
                               aria-hidden="true"
                             />
                             <AnimatedWords
                               as="span"
                               text={event.time}
+                              shimmer="foil-body"
                               delay={0.32}
                               stagger={0.035}
-                              className="tabular-nums"
+                              className="tabular-nums font-semibold"
                             />
                           </div>
                           {event.mapsUrl ? (
@@ -601,33 +666,35 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                               href={event.mapsUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="group/loc -mx-2 flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#B68D40]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B68D40]"
+                              className="group/loc -mx-2 flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#A97A22]/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A97A22]"
                             >
                               <MapPin
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#6B1D2B] transition-transform duration-200 group-hover/loc:scale-110"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#5A3B0A] transition-transform duration-200 group-hover/loc:scale-110"
                                 aria-hidden="true"
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="inline-flex items-center gap-1.5 font-semibold text-[#6B1D2B] underline decoration-[#B68D40]/60 underline-offset-4 transition-colors group-hover/loc:text-[#4E121D] group-hover/loc:decoration-[#6B1D2B]">
+                                <p className="inline-flex items-center gap-1.5 font-bold underline decoration-[#A97A22]/70 underline-offset-4 transition-colors group-hover/loc:decoration-[#4D3106]">
                                   <AnimatedWords
                                     as="span"
                                     text={event.venue}
+                                    shimmer="foil-body"
                                     delay={0.36}
                                     stagger={0.038}
                                   />
                                   <ExternalLink
-                                    className="h-3.5 w-3.5 shrink-0 text-[#9C7834]"
+                                    className="h-3.5 w-3.5 shrink-0 text-[#7C5512]"
                                     aria-hidden="true"
                                   />
                                 </p>
                                 <AnimatedWords
                                   as="p"
                                   text={event.address}
+                                  shimmer="foil-body"
                                   delay={0.42}
                                   stagger={0.038}
-                                  className="mt-0.5 text-xs text-[#6E5852] sm:text-sm"
+                                  className="mt-0.5 text-xs font-medium sm:text-sm"
                                 />
-                                <span className="mt-1 inline-block text-[11px] font-medium text-[#9C7834] sm:text-xs">
+                                <span className="gold-foil-3d-body mt-1 inline-block text-[11px] font-bold sm:text-xs">
                                   Google Maps પર લોકેશન જુઓ
                                 </span>
                               </div>
@@ -635,23 +702,25 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                           ) : (
                             <div className="flex items-start gap-2.5">
                               <MapPin
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#B68D40]"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#8E6214]"
                                 aria-hidden="true"
                               />
                               <div>
                                 <AnimatedWords
                                   as="p"
                                   text={event.venue}
+                                  shimmer="foil-body"
                                   delay={0.36}
                                   stagger={0.038}
-                                  className="font-medium text-[#2B1E1A]"
+                                  className="font-bold"
                                 />
                                 <AnimatedWords
                                   as="p"
                                   text={event.address}
+                                  shimmer="foil-body"
                                   delay={0.42}
                                   stagger={0.038}
-                                  className="text-xs text-[#6E5852] sm:text-sm"
+                                  className="text-xs font-medium sm:text-sm"
                                 />
                               </div>
                             </div>
@@ -663,19 +732,20 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true, amount: 'some' }}
                           transition={{ duration: 0.55, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                          className="mt-5 flex items-center justify-end border-t border-[#EAE0D2] pt-4"
+                          className="mt-5 flex items-center justify-end border-t border-[#C99D44]/45 pt-4"
                         >
                           <button
                             type="button"
                             onClick={() => onSelectEventForCalendar(event)}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-[#6B1D2B] transition-colors hover:bg-[#6B1D2B]/8 sm:text-sm"
+                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#ACB4BF]/90 bg-[#E4E7EC]/86 px-4 py-2 text-xs font-bold transition-colors hover:bg-[#D4D9E0] sm:text-sm"
                           >
-                            <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span className="whitespace-nowrap">
+                            <CalendarPlus className="h-4 w-4 shrink-0 text-[#6B470B]" aria-hidden="true" />
+                            <span className="gold-foil-3d-body whitespace-nowrap">
                               {WEDDING_CONFIG.actions.saveSingleEvent}
                             </span>
                           </button>
                         </motion.div>
+                        </div>
                       </div>
                     </div>
                   </motion.article>
@@ -692,23 +762,26 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                     <AnimatedWords
                       as="p"
                       text={event.day}
+                      shimmer="foil-sub"
                       delay={0.14}
                       stagger={0.05}
-                      className="font-display text-sm font-semibold text-[#9C7834]"
+                      className="font-display text-sm font-bold"
                     />
                     <AnimatedWords
                       as="p"
                       text={event.date}
+                      shimmer="foil"
                       delay={0.22}
                       stagger={0.055}
-                      className="mt-1 font-display text-2xl font-bold tabular-nums text-[#6B1D2B]/85"
+                      className="mt-1 font-display text-2xl font-extrabold tabular-nums"
                     />
                     <AnimatedWords
                       as="p"
                       text={event.time}
+                      shimmer="foil-body"
                       delay={0.32}
                       stagger={0.035}
-                      className="mt-1 text-sm tabular-nums text-[#6E5852]"
+                      className="mt-1 text-sm font-semibold tabular-nums"
                     />
                   </div>
                 </div>

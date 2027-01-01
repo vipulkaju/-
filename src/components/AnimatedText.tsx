@@ -21,7 +21,7 @@ interface AnimatedWordsProps {
   /** Gate immediate animation until true (e.g. once opening cover parts) */
   active?: boolean;
   /** Subtle royal golden shimmer applied per word while keeping ligatures intact */
-  shimmer?: 'none' | 'gold' | 'deep';
+  shimmer?: 'none' | 'gold' | 'deep' | 'foil' | 'foil-sub' | 'foil-body' | 'foil-cover' | 'foil-cover-sub' | 'foil-cover-body';
 }
 
 /**
@@ -49,7 +49,19 @@ export function AnimatedWords({
       ? 'gold-shimmer-text'
       : shimmer === 'deep'
         ? 'gold-shimmer-deep'
-        : '';
+        : shimmer === 'foil'
+          ? 'gold-foil-3d'
+          : shimmer === 'foil-sub'
+            ? 'gold-foil-3d-sub'
+            : shimmer === 'foil-body'
+              ? 'gold-foil-3d-body'
+              : shimmer === 'foil-cover'
+                ? 'gold-foil-3d-cover'
+                : shimmer === 'foil-cover-sub'
+                  ? 'gold-foil-3d-cover-sub'
+                  : shimmer === 'foil-cover-body'
+                    ? 'gold-foil-3d-cover-body'
+                    : '';
 
   if (prefersReducedMotion) {
     return (

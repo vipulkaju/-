@@ -5,6 +5,7 @@ import { WEDDING_CONFIG } from '../config/weddingConfig';
 import { GoldDivider } from './WeddingMotifs';
 import { ChamundaMaaEmblem } from './ChamundaMaaEmblem';
 import { AnimatedWords } from './AnimatedText';
+import { GoldenHeadingAura, MarigoldToranGarlands } from './RoyalPalaceDecor';
 
 interface HeroSectionProps {
   /** Plays staggered entrance animations smoothly right when the opening ribbon reveals the hero */
@@ -44,9 +45,9 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
     <section
       ref={heroRef}
       id="hero"
-      className="relative flex min-h-[100dvh] w-full flex-col overflow-hidden"
+      className="royal-mandala-bg relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-[#DDE0E4]"
     >
-      {/* Atmospheric heritage palace courtyard background with soft ivory editorial veil */}
+      {/* Subtle heritage palace texture softly blended over the seamless cream floral embroidery */}
       <motion.div
         style={{ y: bgY, scale: bgScale }}
         className="absolute inset-0 z-0 will-change-transform"
@@ -58,16 +59,19 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
             alt={WEDDING_CONFIG.media.heroBannerAlt}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover object-center opacity-45 lg:opacity-50"
+            className="h-full w-full object-cover object-center opacity-10 mix-blend-multiply"
           />
         ) : (
-          <div className="h-full w-full bg-gradient-to-b from-[#F4ECE0] via-[#FAF6F0] to-[#F1E6D6]" />
+          <div className="royal-mandala-bg h-full w-full" />
         )}
 
-        {/* Measured multi-stop scrim so Gujarati maroon & ink text achieves crisp contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF6F0]/90 via-[#FAF6F0]/72 to-[#FAF6F0]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(250,246,240,0.88)_0%,rgba(250,246,240,0.4)_60%,rgba(250,246,240,0.92)_100%)]" />
+        {/* Soft cool metallic silver translucent radial readability glow */}
+        <div className="royal-cover-glow pointer-events-none absolute inset-0" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#DDE0E4]/30 via-[#E2E5EA]/18 to-[#D8DCE2]/44" />
       </motion.div>
+
+      {/* Delicate swaying marigold torans & brass bells from both top sides */}
+      <MarigoldToranGarlands variant="hero" />
 
       {/* Top delicate hairline arch corner accents (md+ desktop only for edge-to-edge mobile) */}
       <div
@@ -78,7 +82,7 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
       {/* Main Centered Welcome Content */}
       <motion.div
         style={{ y: textY, opacity: textOpacity }}
-        className="relative z-20 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-6 pt-[max(3rem,env(safe-area-inset-top))] pb-16 text-center will-change-transform sm:px-10 sm:pt-[max(3.5rem,env(safe-area-inset-top))] sm:pb-18"
+        className="relative z-20 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-7 pt-[max(5.75rem,calc(env(safe-area-inset-top)+4.25rem))] pb-16 text-center will-change-transform sm:px-14 sm:pt-[max(5.5rem,env(safe-area-inset-top))] sm:pb-18"
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 14 }}
@@ -98,10 +102,10 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
           text={WEDDING_CONFIG.heroBlessing}
           immediate
           active={isRevealed}
-          shimmer="gold"
+          shimmer="foil"
           delay={0.14}
           stagger={0.075}
-          className="font-display text-lg font-semibold tracking-wide sm:text-xl"
+          className="font-display text-lg font-extrabold tracking-wide sm:text-xl"
         />
 
         <motion.div
@@ -118,52 +122,56 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
           text={WEDDING_CONFIG.weddingHeaderLabel}
           immediate
           active={isRevealed}
+          shimmer="foil-sub"
           delay={0.34}
           stagger={0.07}
-          className="text-sm font-medium tracking-wide text-[#6E5852] sm:text-base"
+          className="text-sm font-bold tracking-wide sm:text-base"
         />
 
-        <h1 className="mt-3 font-display text-[clamp(2.65rem,8.8vw,5.25rem)] font-bold leading-[1.18] tracking-tight sm:mt-4">
-          <motion.span
-            initial={{ opacity: 0, x: -16, y: 12 }}
-            animate={
-              isRevealed ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: -16, y: 12 }
-            }
-            transition={{ duration: 0.75, delay: 0.44, ease: [0.16, 1, 0.3, 1] }}
-            className="gold-shimmer-deep inline-block will-change-transform"
-          >
-            {WEDDING_CONFIG.couple.groomFirstName}
-          </motion.span>
-          <motion.span
-            initial={{ opacity: 0, scale: 0.65, y: 10 }}
-            animate={
-              isRevealed ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.65, y: 10 }
-            }
-            transition={{ duration: 0.65, delay: 0.56, ease: [0.16, 1, 0.3, 1] }}
-            className="gold-shimmer-text mx-3 inline-block font-normal will-change-transform sm:mx-5"
-          >
-            {WEDDING_CONFIG.couple.connector}
-          </motion.span>
-          <motion.span
-            initial={{ opacity: 0, x: 16, y: 12 }}
-            animate={
-              isRevealed ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: 16, y: 12 }
-            }
-            transition={{ duration: 0.75, delay: 0.66, ease: [0.16, 1, 0.3, 1] }}
-            className="gold-shimmer-deep inline-block will-change-transform"
-          >
-            {WEDDING_CONFIG.couple.brideFirstName}
-          </motion.span>
-        </h1>
+        <div className="relative isolate mt-3 w-full sm:mt-4">
+          <GoldenHeadingAura />
+          <h1 className="font-display text-[clamp(2.65rem,8.8vw,5.25rem)] font-bold leading-[1.18] tracking-tight">
+            <motion.span
+              initial={{ opacity: 0, x: -16, y: 12 }}
+              animate={
+                isRevealed ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: -16, y: 12 }
+              }
+              transition={{ duration: 0.75, delay: 0.44, ease: [0.16, 1, 0.3, 1] }}
+              className="gold-foil-3d inline-block will-change-transform"
+            >
+              {WEDDING_CONFIG.couple.groomFirstName}
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, scale: 0.65, y: 10 }}
+              animate={
+                isRevealed ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.65, y: 10 }
+              }
+              transition={{ duration: 0.65, delay: 0.56, ease: [0.16, 1, 0.3, 1] }}
+              className="gold-foil-3d-sub mx-3 inline-block font-semibold will-change-transform sm:mx-5"
+            >
+              {WEDDING_CONFIG.couple.connector}
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, x: 16, y: 12 }}
+              animate={
+                isRevealed ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: 16, y: 12 }
+              }
+              transition={{ duration: 0.75, delay: 0.66, ease: [0.16, 1, 0.3, 1] }}
+              className="gold-foil-3d inline-block will-change-transform"
+            >
+              {WEDDING_CONFIG.couple.brideFirstName}
+            </motion.span>
+          </h1>
+        </div>
 
         {/* Clean unboxed metadata separated by typographic dot with staggered shimmer reveal */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-base font-semibold text-[#2B1E1A] sm:mt-6 sm:text-lg">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-base font-bold sm:mt-6 sm:text-lg">
           <AnimatedWords
             as="span"
             text={WEDDING_CONFIG.weddingDateSummary}
             immediate
             active={isRevealed}
-            shimmer="gold"
+            shimmer="foil-sub"
             delay={0.78}
             stagger={0.08}
             className="inline-block tabular-nums"
@@ -173,7 +181,7 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
             initial={{ opacity: 0, scale: 0.5 }}
             animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
             transition={{ duration: 0.45, delay: 0.96, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-block text-[#B68D40]"
+            className="inline-block text-[#A97A22]"
           >
             ·
           </motion.span>
@@ -182,7 +190,7 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
             text={WEDDING_CONFIG.weddingCitySummary}
             immediate
             active={isRevealed}
-            shimmer="gold"
+            shimmer="foil-sub"
             delay={1.0}
             stagger={0.08}
             className="inline-block"
@@ -194,9 +202,10 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
           text={WEDDING_CONFIG.couple.invitationMessage}
           immediate
           active={isRevealed}
+          shimmer="foil-body"
           delay={1.12}
           stagger={0.052}
-          className="mt-4 max-w-md text-sm leading-relaxed text-[#6E5852] sm:text-base"
+          className="mt-4 max-w-md text-sm font-medium leading-relaxed sm:text-base"
         />
 
         <AnimatedWords
@@ -204,9 +213,10 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
           text={salutationText}
           immediate
           active={isRevealed}
+          shimmer="foil-sub"
           delay={1.32}
           stagger={0.07}
-          className="mt-5 font-display text-base font-semibold tracking-wide text-[#4E121D] sm:text-lg"
+          className="mt-5 font-display text-base font-bold tracking-wide sm:text-lg"
         />
       </motion.div>
 
@@ -218,7 +228,7 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
         <button
           type="button"
           onClick={handleScrollDown}
-          className="group flex min-h-[44px] flex-col items-center justify-center gap-1.5 px-5 py-2 text-[#6B1D2B] transition-colors hover:text-[#4E121D] focus-visible:rounded-xl cursor-pointer"
+          className="group flex min-h-[44px] flex-col items-center justify-center gap-1.5 px-5 py-2 text-[#5A3B0A] transition-colors hover:text-[#4D3106] focus-visible:rounded-xl cursor-pointer"
           aria-label={WEDDING_CONFIG.scrollHint}
         >
           <AnimatedWords
@@ -226,10 +236,10 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
             text={WEDDING_CONFIG.scrollHint}
             immediate
             active={isRevealed}
-            shimmer="gold"
+            shimmer="foil-sub"
             delay={1.54}
             stagger={0.06}
-            className="text-xs font-semibold tracking-wide sm:text-sm"
+            className="text-xs font-bold tracking-wide sm:text-sm"
           />
           <motion.span
             initial={{ opacity: 0, y: 6 }}
@@ -240,7 +250,7 @@ export function HeroSection({ isRevealed = true, guestName }: HeroSectionProps) 
               opacity: { duration: 0.5, delay: 1.66 },
               y: { duration: 1.8, delay: 1.76, repeat: Infinity, ease: 'easeInOut' },
             }}
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#B68D40]/60 bg-[#FFFDF9]/80 text-[#6B1D2B] transition-colors group-hover:border-[#6B1D2B]"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#B0B7C2]/90 bg-[#E8EBEE]/90 text-[#471419] shadow-[0_2px_8px_rgba(40,46,56,0.14)] transition-colors group-hover:border-[#8A5E18]"
           >
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </motion.span>

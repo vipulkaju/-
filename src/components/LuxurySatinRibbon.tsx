@@ -7,6 +7,8 @@ import {
   useTransform,
 } from 'framer-motion';
 import { WEDDING_CONFIG } from '../config/weddingConfig';
+import satinBowImg from '../assets/images/satin_bow_gold_cutout.png';
+import satinStrapImg from '../assets/images/satin_strap_gold_cutout.png';
 
 interface LuxurySatinRibbonProps {
   isOpening: boolean;
@@ -14,7 +16,24 @@ interface LuxurySatinRibbonProps {
 }
 
 const EASE_ROYAL = [0.22, 1, 0.36, 1] as const;
+const EASE_SILK_UNTIE = [0.3, 0.04, 0.22, 1] as const;
 const PULL_THRESHOLD = 72;
+
+// Precomputed deterministic radial golden sparkle burst radiating from behind the knot
+const SPARKLE_BURST = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2 + (i % 2 === 0 ? -0.09 : 0.11);
+  const dist = 56 + (i % 3) * 28 + (i % 4 === 0 ? 14 : 0);
+  const size = i % 3 === 0 ? 13 : i % 2 === 0 ? 10 : 7;
+  return {
+    id: i,
+    tx: Math.cos(angle) * dist,
+    ty: Math.sin(angle) * dist * 0.8 - 6,
+    size,
+    rot: (i * 37) % 180,
+    delay: 0.02 + (i % 4) * 0.032,
+    duration: 0.62 + (i % 3) * 0.14,
+  };
+});
 
 export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbonProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -24,29 +43,13 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
   // Normalized pull progress (0 -> 1) driven directly by user dragging the ribbon rightwards
   const pull = useTransform(dragX, [0, 125], [0, 1], { clamp: true });
 
-  // Live physics response as the user pulls the silk ribbon
-  const leftLoopX = useTransform(pull, [0, 1], [0, -22]);
-  const leftLoopScaleX = useTransform(pull, [0, 1], [1, 0.86]);
-  const leftLoopRotate = useTransform(pull, [0, 1], [0, -14]);
-
-  const rightLoopX = useTransform(pull, [0, 1], [0, 26]);
-  const rightLoopScaleX = useTransform(pull, [0, 1], [1, 0.72]);
-  const rightLoopRotate = useTransform(pull, [0, 1], [0, 18]);
-
-  const knotScaleX = useTransform(pull, [0, 1], [1, 0.88]);
-  const knotRotate = useTransform(pull, [0, 1], [0, 9]);
-  const knotX = useTransform(pull, [0, 1], [0, 6]);
-
-  const leftTailX = useTransform(pull, [0, 1], [0, -14]);
-  const leftTailRotate = useTransform(pull, [0, 1], [0, 8]);
-
-  const rightTailX = useTransform(pull, [0, 1], [0, 56]);
-  const rightTailY = useTransform(pull, [0, 1], [0, -4]);
-  const rightTailRotate = useTransform(pull, [0, 1], [0, -18]);
-
-  const hintOpacity = useTransform(pull, [0, 0.55], [1, 0.15]);
-  const strapLeftPull = useTransform(pull, [0, 1], [0, -18]);
-  const strapRightPull = useTransform(pull, [0, 1], [0, 18]);
+  // Live 3D silk response while pulling the bow
+  const bowTiltY = useTransform(pull, [0, 1], [0, -14]);
+  const bowTiltZ = useTransform(pull, [0, 1], [0, 4]);
+  const bowStretchX = useTransform(pull, [0, 1], [1, 1.05]);
+  const hintOpacity = useTransform(pull, [0, 0.55], [1, 0.12]);
+  const strapLeftPull = useTransform(pull, [0, 1], [0, -22]);
+  const strapRightPull = useTransform(pull, [0, 1], [0, 22]);
 
   const handleDragStart = () => {
     wasDraggedRef.current = true;
@@ -77,82 +80,88 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
   };
 
   return (
-    <div className="relative z-20 -mt-3 flex w-full flex-col items-center justify-center sm:-mt-2">
-      {/* Full-width realistic woven rose-gold & champagne satin ribbon straps */}
+    <div
+      className="relative z-20 -mt-4 flex w-full flex-col items-center justify-center sm:-mt-3"
+      style={{ perspective: '950px' }}
+    >
+      {/* Full-width photorealistic horizontal cream-gold silk satin ribbon straps */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[44%] right-0 left-0 h-9 -translate-y-1/2 sm:h-11"
+        className="pointer-events-none absolute top-[48px] right-0 left-0 h-[30px] -translate-y-1/2 sm:top-[56px] sm:h-[34px]"
+        style={{ perspective: '900px', transformStyle: 'preserve-3d' }}
       >
-        {/* Soft cast contact shadow resting on the cream card & brocade below */}
+        {/* Soft natural drop shadow resting on the royal card beneath the silk strap */}
         <motion.div
-          animate={isOpening ? { opacity: 0 } : { opacity: 1 }}
-          transition={{ duration: 0.45 }}
-          className="absolute inset-x-0 top-[72%] h-5 bg-gradient-to-b from-[#6B4036]/24 via-[#6B4036]/10 to-transparent blur-[4px]"
+          animate={isOpening ? { opacity: 0, scaleY: 0.6 } : { opacity: 1, scaleY: 1 }}
+          transition={{ duration: 0.42, delay: 0.08 }}
+          className="absolute inset-x-0 top-[76%] h-6 bg-gradient-to-b from-[#3A160B]/32 via-[#4A1C0E]/14 to-transparent blur-[5px]"
         />
 
-        {/* Left rose-gold / champagne silk strap */}
+        {/* Left real-fabric champagne-gold satin ribbon strap */}
         <motion.div
-          style={isOpening ? undefined : { x: strapLeftPull }}
-          initial={{ x: '0%', opacity: 1 }}
+          style={
+            isOpening
+              ? { transformOrigin: '0% 50%', transformPerspective: 900 }
+              : { x: strapLeftPull, transformOrigin: '0% 50%', transformPerspective: 900 }
+          }
+          initial={{ x: '0%', rotateY: 0, opacity: 1 }}
           animate={
             isOpening && !prefersReducedMotion
-              ? { x: '-106%', opacity: 0 }
+              ? { x: '-108%', rotateY: 16, opacity: 0 }
               : isOpening
                 ? { opacity: 0 }
                 : undefined
           }
-          transition={{ duration: 0.82, delay: 0.16, ease: EASE_ROYAL }}
-          className="absolute inset-y-0 left-0 w-[50.6%] overflow-hidden border-y border-[#E9CF8E] bg-[#C08976] shadow-[0_6px_14px_rgba(92,50,40,0.2)]"
+          transition={{ duration: 0.88, delay: 0.14, ease: EASE_ROYAL }}
+          className="absolute inset-y-0 left-0 w-[50.8%] overflow-hidden shadow-[0_6px_14px_rgba(68,28,12,0.28),0_2px_4px_rgba(68,28,12,0.2)] will-change-transform"
         >
-          {/* Rich satin directional sheen */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#DFB6A5] via-[#B87B69] to-[#8B5346]" />
-          {/* Woven twill silk micro-texture */}
-          <div
-            className="absolute inset-0 opacity-22"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(128deg, rgba(255,244,220,0.45) 0px, rgba(255,244,220,0.45) 1px, transparent 1px, transparent 4px)',
-            }}
+          <img
+            src={satinStrapImg}
+            alt=""
+            draggable={false}
+            referrerPolicy="no-referrer"
+            className="h-full w-full scale-x-[-1] object-cover object-center select-none"
           />
-          {/* Specular satin ribbon crest highlight */}
-          <div className="absolute inset-x-0 top-[18%] h-[28%] bg-gradient-to-b from-[#FFF3D8]/58 via-[#FFF3D8]/22 to-transparent" />
-          {/* Champagne metallic stitched selvedge edges */}
-          <div className="absolute inset-x-0 top-[3.5px] border-t border-dashed border-[#F7E3B1]/70" />
-          <div className="absolute inset-x-0 bottom-[3.5px] border-b border-dashed border-[#F7E3B1]/70" />
-          {/* Gentle fold shading approaching the center knot */}
-          <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#6B3B31]/42 to-transparent" />
+          {/* Subtle animated glossy light sweep along real silk fibers */}
+          <div className="ribbon-silk-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#FFFDF2]/55 to-transparent" />
+          {/* Natural cinched shadow where strap tucks underneath the center bow knot */}
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#543214]/48 via-[#6B421A]/18 to-transparent" />
         </motion.div>
 
-        {/* Right rose-gold / champagne silk strap */}
+        {/* Right real-fabric champagne-gold satin ribbon strap */}
         <motion.div
-          style={isOpening ? undefined : { x: strapRightPull }}
-          initial={{ x: '0%', opacity: 1 }}
+          style={
+            isOpening
+              ? { transformOrigin: '100% 50%', transformPerspective: 900 }
+              : { x: strapRightPull, transformOrigin: '100% 50%', transformPerspective: 900 }
+          }
+          initial={{ x: '0%', rotateY: 0, opacity: 1 }}
           animate={
             isOpening && !prefersReducedMotion
-              ? { x: '106%', opacity: 0 }
+              ? { x: '108%', rotateY: -16, opacity: 0 }
               : isOpening
                 ? { opacity: 0 }
                 : undefined
           }
-          transition={{ duration: 0.82, delay: 0.16, ease: EASE_ROYAL }}
-          className="absolute inset-y-0 right-0 w-[50.6%] overflow-hidden border-y border-[#E9CF8E] bg-[#C08976] shadow-[0_6px_14px_rgba(92,50,40,0.2)]"
+          transition={{ duration: 0.88, delay: 0.14, ease: EASE_ROYAL }}
+          className="absolute inset-y-0 right-0 w-[50.8%] overflow-hidden shadow-[0_6px_14px_rgba(68,28,12,0.28),0_2px_4px_rgba(68,28,12,0.2)] will-change-transform"
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-[#DFB6A5] via-[#B87B69] to-[#8B5346]" />
-          <div
-            className="absolute inset-0 opacity-22"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(52deg, rgba(255,244,220,0.45) 0px, rgba(255,244,220,0.45) 1px, transparent 1px, transparent 4px)',
-            }}
+          <img
+            src={satinStrapImg}
+            alt=""
+            draggable={false}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover object-center select-none"
           />
-          <div className="absolute inset-x-0 top-[18%] h-[28%] bg-gradient-to-b from-[#FFF3D8]/58 via-[#FFF3D8]/22 to-transparent" />
-          <div className="absolute inset-x-0 top-[3.5px] border-t border-dashed border-[#F7E3B1]/70" />
-          <div className="absolute inset-x-0 bottom-[3.5px] border-b border-dashed border-[#F7E3B1]/70" />
-          <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#6B3B31]/42 to-transparent" />
+          <div
+            className="ribbon-silk-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#FFFDF2]/55 to-transparent"
+            style={{ animationDelay: '0.85s' }}
+          />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#543214]/48 via-[#6B421A]/18 to-transparent" />
         </motion.div>
       </div>
 
-      {/* Draggable / Tappable Realistic Luxury Bow & Curled Tails */}
+      {/* Draggable / Tappable Photorealistic Cream-Gold Silk Bow */}
       <motion.div
         drag={isOpening ? false : 'x'}
         dragConstraints={{ left: 0, right: 155 }}
@@ -171,363 +180,168 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
           }
         }}
         style={isOpening ? undefined : { x: dragX }}
+        animate={isOpening ? { x: 0 } : undefined}
+        transition={{ duration: 0.5, ease: EASE_ROYAL }}
         className="group relative z-20 flex cursor-grab touch-pan-y flex-col items-center active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B68D40]"
       >
-        <motion.svg
-          viewBox="0 0 380 186"
-          fill="none"
-          className="h-[118px] w-[240px] overflow-visible sm:h-[136px] sm:w-[278px]"
+        <div
+          className="relative aspect-[997/629] w-[228px] overflow-visible sm:w-[264px]"
+          style={{ perspective: '950px', transformStyle: 'preserve-3d' }}
         >
-          <defs>
-            {/* Subtle woven satin twill pattern */}
-            <pattern
-              id="silkWeavePattern"
-              width="6"
-              height="6"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(32)"
+          {/* At rest: single seamless photorealistic silk satin bow image with gentle 3D sway */}
+          {!isOpening && (
+            <motion.div
+              style={{
+                rotateY: bowTiltY,
+                rotateZ: bowTiltZ,
+                scaleX: bowStretchX,
+                transformOrigin: '50% 34%',
+                transformPerspective: 950,
+              }}
+              className="pointer-events-none relative h-full w-full will-change-transform"
             >
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#FFF4DC" strokeWidth="1" strokeOpacity="0.16" />
-              <line x1="3" y1="0" x2="3" y2="6" stroke="#6E3D33" strokeWidth="0.6" strokeOpacity="0.08" />
-            </pattern>
+              <div className="ribbon-photo-sway h-full w-full">
+                <img
+                  src={satinBowImg}
+                  alt="રિબિન ખોલીને આમંત્રણ જુઓ"
+                  draggable={false}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-contain select-none drop-shadow-[0_12px_16px_rgba(68,26,14,0.34)] drop-shadow-[0_4px_6px_rgba(68,26,14,0.2)]"
+                />
+              </div>
+            </motion.div>
+          )}
 
-            {/* Soft realistic contact shadow filter */}
-            <filter id="ribbonSoftShadow" x="-20%" y="-20%" width="140%" height="150%">
-              <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#5C3228" floodOpacity="0.26" />
-            </filter>
+          {/* Opening state: seamless 3D untie & slide-apart using GPU clip-path layers of the real bow photo */}
+          {isOpening && !prefersReducedMotion && (
+            <>
+              {/* Left loop + left tail sliding apart in 3D */}
+              <motion.img
+                src={satinBowImg}
+                alt=""
+                draggable={false}
+                referrerPolicy="no-referrer"
+                initial={{ x: 0, y: 0, rotateY: 0, rotateX: 0, rotateZ: 0, opacity: 1 }}
+                animate={{
+                  x: -165,
+                  y: 12,
+                  rotateY: 46,
+                  rotateX: 12,
+                  rotateZ: -18,
+                  opacity: 0,
+                }}
+                transition={{ duration: 0.82, delay: 0.04, ease: EASE_SILK_UNTIE }}
+                style={{
+                  clipPath: 'polygon(0% 0%, 47.6% 0%, 47.6% 100%, 0% 100%)',
+                  transformOrigin: '45% 34%',
+                  transformPerspective: 900,
+                }}
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none drop-shadow-[0_12px_14px_rgba(68,26,14,0.32)] will-change-transform"
+              />
 
-            {/* Rose-gold & champagne silk gradients */}
-            <linearGradient id="silkLoopLeft" x1="34" y1="22" x2="180" y2="108" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#F2D7C4" />
-              <stop offset="22%" stopColor="#D7A492" />
-              <stop offset="52%" stopColor="#B87A68" />
-              <stop offset="82%" stopColor="#8F5548" />
-              <stop offset="100%" stopColor="#6E3C32" />
-            </linearGradient>
+              {/* Right loop + right tail sliding apart in 3D */}
+              <motion.img
+                src={satinBowImg}
+                alt=""
+                draggable={false}
+                referrerPolicy="no-referrer"
+                initial={{ x: 0, y: 0, rotateY: 0, rotateX: 0, rotateZ: 0, opacity: 1 }}
+                animate={{
+                  x: 165,
+                  y: 12,
+                  rotateY: -46,
+                  rotateX: 12,
+                  rotateZ: 18,
+                  opacity: 0,
+                }}
+                transition={{ duration: 0.82, delay: 0.04, ease: EASE_SILK_UNTIE }}
+                style={{
+                  clipPath: 'polygon(52.4% 0%, 100% 0%, 100% 100%, 52.4% 100%)',
+                  transformOrigin: '55% 34%',
+                  transformPerspective: 900,
+                }}
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none drop-shadow-[0_12px_14px_rgba(68,26,14,0.32)] will-change-transform"
+              />
 
-            <linearGradient id="silkLoopRight" x1="346" y1="22" x2="200" y2="108" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#F2D7C4" />
-              <stop offset="22%" stopColor="#D7A492" />
-              <stop offset="52%" stopColor="#B87A68" />
-              <stop offset="82%" stopColor="#8F5548" />
-              <stop offset="100%" stopColor="#6E3C32" />
-            </linearGradient>
+              {/* Center gathered silk knot loosening & opening gently in 3D */}
+              <motion.img
+                src={satinBowImg}
+                alt=""
+                draggable={false}
+                referrerPolicy="no-referrer"
+                initial={{ scaleX: 1, scaleY: 1, rotateX: 0, opacity: 1 }}
+                animate={{
+                  scaleX: [1, 1.24, 0.52],
+                  scaleY: [1, 0.85, 0.45],
+                  rotateX: [0, 14, 34],
+                  opacity: [1, 0.92, 0],
+                }}
+                transition={{ duration: 0.46, ease: EASE_ROYAL }}
+                style={{
+                  clipPath: 'polygon(44.2% 20%, 55.8% 20%, 55.8% 46%, 44.2% 46%)',
+                  transformOrigin: '50% 34%',
+                  transformPerspective: 900,
+                }}
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none drop-shadow-[0_8px_12px_rgba(52,18,8,0.38)] will-change-transform"
+              />
 
-            <linearGradient id="silkRecessedFold" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#64362D" />
-              <stop offset="55%" stopColor="#4A241D" />
-              <stop offset="100%" stopColor="#7C473B" />
-            </linearGradient>
+              {/* Subtle warm golden sparkle burst emitted as the knot unties */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[34%] left-1/2 h-0 w-0"
+              >
+                <motion.span
+                  initial={{ scale: 0.25, opacity: 0.88 }}
+                  animate={{ scale: 2.8, opacity: 0 }}
+                  transition={{ duration: 0.68, ease: EASE_ROYAL }}
+                  className="absolute -top-14 -left-14 h-28 w-28 rounded-full border border-[#F5D67A]/70 bg-[radial-gradient(circle,rgba(255,244,196,0.6)_0%,rgba(230,180,72,0.22)_46%,transparent_72%)] will-change-transform"
+                />
+                {SPARKLE_BURST.map((p) => (
+                  <motion.svg
+                    key={p.id}
+                    viewBox="0 0 24 24"
+                    width={p.size}
+                    height={p.size}
+                    initial={{ x: 0, y: 0, scale: 0.2, rotate: p.rot, opacity: 0 }}
+                    animate={{
+                      x: p.tx,
+                      y: p.ty,
+                      scale: [0.2, 1.18, 0.35],
+                      rotate: p.rot + 72,
+                      opacity: [0, 1, 0],
+                    }}
+                    transition={{ duration: p.duration, delay: p.delay, ease: EASE_ROYAL }}
+                    style={{
+                      marginLeft: -p.size / 2,
+                      marginTop: -p.size / 2,
+                    }}
+                    className="absolute top-0 left-0 will-change-transform"
+                  >
+                    <path
+                      d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"
+                      fill="#FFF4C2"
+                    />
+                    <circle cx="12" cy="12" r="2.2" fill="#E8B84B" />
+                  </motion.svg>
+                ))}
+              </div>
+            </>
+          )}
 
-            <linearGradient id="silkTailFrontL" x1="176" y1="90" x2="88" y2="174" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#7D483C" />
-              <stop offset="30%" stopColor="#C48977" />
-              <stop offset="58%" stopColor="#E6C2AF" />
-              <stop offset="85%" stopColor="#B27463" />
-              <stop offset="100%" stopColor="#7E483C" />
-            </linearGradient>
-
-            <linearGradient id="silkTailFrontR" x1="204" y1="90" x2="294" y2="174" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#7D483C" />
-              <stop offset="30%" stopColor="#C48977" />
-              <stop offset="58%" stopColor="#E6C2AF" />
-              <stop offset="85%" stopColor="#B27463" />
-              <stop offset="100%" stopColor="#7E483C" />
-            </linearGradient>
-
-            <linearGradient id="champagneEdge" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FFF5D9" />
-              <stop offset="34%" stopColor="#DFBC70" />
-              <stop offset="68%" stopColor="#B68736" />
-              <stop offset="100%" stopColor="#F5E2B3" />
-            </linearGradient>
-
-            <linearGradient id="pleatedKnotGrad" x1="162" y1="54" x2="218" y2="108" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#F3D8C5" />
-              <stop offset="28%" stopColor="#CE9683" />
-              <stop offset="62%" stopColor="#A66959" />
-              <stop offset="100%" stopColor="#6D3B31" />
-            </linearGradient>
-
-            <radialGradient id="knotContactShadow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#5C3128" stopOpacity="0.34" />
-              <stop offset="65%" stopColor="#5C3128" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#5C3128" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {/* Soft diffused contact shadows resting on the cream card below */}
-          <motion.g
-            animate={isOpening ? { opacity: 0 } : { opacity: 1 }}
-            transition={{ duration: 0.35 }}
-            aria-hidden="true"
-          >
-            <ellipse cx="112" cy="108" rx="68" ry="13" fill="url(#knotContactShadow)" />
-            <ellipse cx="268" cy="108" rx="68" ry="13" fill="url(#knotContactShadow)" />
-            <ellipse cx="190" cy="112" rx="34" ry="11" fill="url(#knotContactShadow)" />
-          </motion.g>
-
-          <g filter="url(#ribbonSoftShadow)">
-            {/* Left curled swallow-tail ribbon end */}
-            <motion.g
-              style={isOpening ? { transformOrigin: '182px 86px' } : { x: leftTailX, rotate: leftTailRotate, transformOrigin: '182px 86px' }}
-              animate={
-                isOpening && !prefersReducedMotion
-                  ? { x: -72, y: 34, rotate: 20, opacity: 0 }
-                  : isOpening
-                    ? { opacity: 0 }
-                    : undefined
-              }
-              transition={{ duration: 0.72, ease: EASE_ROYAL }}
-            >
-              {/* Subtle underside curl shadow */}
-              <path
-                d="M178 90 C150 118, 122 140, 88 156 L108 166 C132 148, 160 124, 186 96 Z"
-                fill="#5E332B"
-                opacity="0.65"
-              />
-              {/* Main flowing curled tail */}
-              <path
-                d="M178 86 C158 112, 132 132, 96 146 L112 152 L106 172 C142 152, 168 128, 188 94 Z"
-                fill="url(#silkTailFrontL)"
-                stroke="url(#champagneEdge)"
-                strokeWidth="1.9"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M178 86 C158 112, 132 132, 96 146 L112 152 L106 172 C142 152, 168 128, 188 94 Z"
-                fill="url(#silkWeavePattern)"
-              />
-              {/* Silk highlight crease along curl */}
-              <path
-                d="M176 94 C156 118, 136 134, 112 148"
-                stroke="#FFF3DE"
-                strokeOpacity="0.52"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-            </motion.g>
-
-            {/* Right curled swallow-tail ribbon end (acts as the tactile pull tab!) */}
-            <motion.g
-              style={isOpening ? { transformOrigin: '198px 86px' } : { x: rightTailX, y: rightTailY, rotate: rightTailRotate, transformOrigin: '198px 86px' }}
-              animate={
-                isOpening && !prefersReducedMotion
-                  ? { x: 112, y: 20, rotate: -22, opacity: 0 }
-                  : isOpening
-                    ? { opacity: 0 }
-                    : undefined
-              }
-              transition={{ duration: 0.7, ease: EASE_ROYAL }}
-            >
-              <path
-                d="M202 90 C230 118, 258 140, 292 156 L272 166 C248 148, 220 124, 194 96 Z"
-                fill="#5E332B"
-                opacity="0.65"
-              />
-              <path
-                d="M202 86 C222 112, 248 132, 286 146 L270 152 L276 172 C240 152, 212 128, 192 94 Z"
-                fill="url(#silkTailFrontR)"
-                stroke="url(#champagneEdge)"
-                strokeWidth="1.9"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M202 86 C222 112, 248 132, 286 146 L270 152 L276 172 C240 152, 212 128, 192 94 Z"
-                fill="url(#silkWeavePattern)"
-              />
-              <path
-                d="M204 94 C224 118, 244 134, 268 148"
-                stroke="#FFF3DE"
-                strokeOpacity="0.52"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-              {/* Subtle brass tassel charm bead near the pull edge */}
-              <circle
-                cx="280"
-                cy="148"
-                r="4"
-                fill="url(#champagneEdge)"
-                stroke="#8A5E26"
-                strokeWidth="0.9"
-              />
-            </motion.g>
-
-            {/* Left layered 3D satin bow loop */}
-            <motion.g
-              style={isOpening ? { transformOrigin: '176px 80px' } : { x: leftLoopX, scaleX: leftLoopScaleX, rotate: leftLoopRotate, transformOrigin: '176px 80px' }}
-              animate={
-                isOpening && !prefersReducedMotion
-                  ? { x: -92, rotate: -18, scaleX: 1.12, opacity: 0 }
-                  : isOpening
-                    ? { opacity: 0 }
-                    : undefined
-              }
-              transition={{ duration: 0.68, ease: EASE_ROYAL }}
-            >
-              {/* Back inner layered loop */}
-              <path
-                d="M174 74 C128 16, 48 18, 42 56 C46 84, 118 86, 174 82 Z"
-                fill="#8E5447"
-                stroke="url(#champagneEdge)"
-                strokeWidth="1.2"
-                strokeOpacity="0.8"
-              />
-              {/* Recessed interior hollow shadow */}
-              <path
-                d="M174 76 C122 44, 52 50, 44 82 C60 110, 128 106, 176 86 Z"
-                fill="url(#silkRecessedFold)"
-              />
-              {/* Outer plump curved front satin loop */}
-              <path
-                d="M178 72 C126 12, 32 22, 30 70 C28 112, 116 112, 178 86 Z"
-                fill="url(#silkLoopLeft)"
-                stroke="url(#champagneEdge)"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M178 72 C126 12, 32 22, 30 70 C28 112, 116 112, 178 86 Z"
-                fill="url(#silkWeavePattern)"
-              />
-              {/* Specular curved silk sheen highlight */}
-              <path
-                d="M164 62 C122 26, 60 30, 48 58"
-                stroke="#FFF7E5"
-                strokeOpacity="0.62"
-                strokeWidth="4.4"
-                strokeLinecap="round"
-              />
-              {/* Secondary soft sheen */}
-              <path
-                d="M160 88 C122 100, 74 98, 52 84"
-                stroke="#FFEAD1"
-                strokeOpacity="0.28"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              {/* Tension pinch creases radiating from knot */}
-              <path
-                d="M172 75 C144 65, 114 66, 86 76"
-                stroke="#582D25"
-                strokeOpacity="0.38"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-              <path
-                d="M172 80 C142 78, 116 82, 94 92"
-                stroke="#582D25"
-                strokeOpacity="0.28"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </motion.g>
-
-            {/* Right layered 3D satin bow loop */}
-            <motion.g
-              style={isOpening ? { transformOrigin: '204px 80px' } : { x: rightLoopX, scaleX: rightLoopScaleX, rotate: rightLoopRotate, transformOrigin: '204px 80px' }}
-              animate={
-                isOpening && !prefersReducedMotion
-                  ? { x: 96, rotate: 18, scaleX: 1.05, opacity: 0 }
-                  : isOpening
-                    ? { opacity: 0 }
-                    : undefined
-              }
-              transition={{ duration: 0.68, ease: EASE_ROYAL }}
-            >
-              {/* Back inner layered loop */}
-              <path
-                d="M206 74 C252 16, 332 18, 338 56 C334 84, 262 86, 206 82 Z"
-                fill="#8E5447"
-                stroke="url(#champagneEdge)"
-                strokeWidth="1.2"
-                strokeOpacity="0.8"
-              />
-              {/* Recessed interior hollow shadow */}
-              <path
-                d="M206 76 C258 44, 328 50, 336 82 C320 110, 252 106, 204 86 Z"
-                fill="url(#silkRecessedFold)"
-              />
-              {/* Outer plump curved front satin loop */}
-              <path
-                d="M202 72 C254 12, 348 22, 350 70 C352 112, 264 112, 202 86 Z"
-                fill="url(#silkLoopRight)"
-                stroke="url(#champagneEdge)"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M202 72 C254 12, 348 22, 350 70 C352 112, 264 112, 202 86 Z"
-                fill="url(#silkWeavePattern)"
-              />
-              {/* Specular curved silk sheen highlight */}
-              <path
-                d="M216 62 C258 26, 320 30, 332 58"
-                stroke="#FFF7E5"
-                strokeOpacity="0.62"
-                strokeWidth="4.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M220 88 C258 100, 306 98, 328 84"
-                stroke="#FFEAD1"
-                strokeOpacity="0.28"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              {/* Tension pinch creases */}
-              <path
-                d="M208 75 C236 65, 266 66, 294 76"
-                stroke="#582D25"
-                strokeOpacity="0.38"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-              <path
-                d="M208 80 C238 78, 264 82, 286 92"
-                stroke="#582D25"
-                strokeOpacity="0.28"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </motion.g>
-
-            {/* Pleated physical satin center knot */}
-            <motion.g
-              style={isOpening ? { transformOrigin: '190px 80px' } : { x: knotX, scaleX: knotScaleX, rotate: knotRotate, transformOrigin: '190px 80px' }}
-              animate={
-                isOpening && !prefersReducedMotion
-                  ? { scale: 0.45, opacity: 0 }
-                  : isOpening
-                    ? { opacity: 0 }
-                    : undefined
-              }
-              transition={{ duration: 0.38, ease: EASE_ROYAL }}
-            >
-              {/* Soft wrap base */}
-              <path
-                d="M171 58 C179 52, 201 52, 209 58 C215 70, 215 92, 209 102 C201 107, 179 107, 171 102 C165 92, 165 70, 171 58 Z"
-                fill="url(#pleatedKnotGrad)"
-                stroke="url(#champagneEdge)"
-                strokeWidth="2"
-              />
-              <path
-                d="M171 58 C179 52, 201 52, 209 58 C215 70, 215 92, 209 102 C201 107, 179 107, 171 102 C165 92, 165 70, 171 58 Z"
-                fill="url(#silkWeavePattern)"
-              />
-              {/* Soft specular top sheen */}
-              <ellipse cx="190" cy="64" rx="14" ry="5" fill="#FFF4DE" fillOpacity="0.46" />
-              {/* Three authentic silk tension pleats */}
-              <path d="M180 57 C182 74, 182 88, 179 103" stroke="#5A2D25" strokeOpacity="0.32" strokeWidth="1.4" />
-              <path d="M190 55 C191 74, 191 88, 190 105" stroke="#5A2D25" strokeOpacity="0.26" strokeWidth="1.2" />
-              <path d="M200 57 C198 74, 198 88, 201 103" stroke="#5A2D25" strokeOpacity="0.32" strokeWidth="1.4" />
-              {/* Delicate highlight crests between pleats */}
-              <path d="M185 59 C186 73, 186 85, 185 99" stroke="#FFF4DE" strokeOpacity="0.32" strokeWidth="1.5" strokeLinecap="round" />
-              <path d="M195 59 C194 73, 194 85, 195 99" stroke="#FFF4DE" strokeOpacity="0.32" strokeWidth="1.5" strokeLinecap="round" />
-            </motion.g>
-          </g>
-        </motion.svg>
+          {/* Reduced motion simple fade */}
+          {isOpening && prefersReducedMotion && (
+            <motion.img
+              src={satinBowImg}
+              alt=""
+              draggable={false}
+              referrerPolicy="no-referrer"
+              initial={{ opacity: 1 }}
+              animate={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="pointer-events-none h-full w-full object-contain select-none"
+            />
+          )}
+        </div>
 
         {/* Subtle pulsing pull-to-open Gujarati cue */}
         <motion.div
@@ -541,15 +355,15 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
           }
           transition={
             isOpening
-              ? { duration: 0.2 }
+              ? { duration: 0.22 }
               : { duration: 1.9, repeat: Infinity, ease: 'easeInOut' }
           }
-          className="mt-1 flex flex-col items-center text-center"
+          className="-mt-1 flex flex-col items-center text-center"
         >
-          <span className="font-display text-sm font-bold tracking-wide text-[#6B1D2B] sm:text-base">
+          <span className="font-display text-sm font-extrabold tracking-wide text-[#FFD700] [text-shadow:0_1px_2px_rgba(38,2,6,0.92),0_0_12px_rgba(255,215,0,0.62)] sm:text-base">
             {WEDDING_CONFIG.openingPullHint}
           </span>
-          <span className="text-[11px] font-medium text-[#8C5B4D] sm:text-xs">
+          <span className="text-[11px] font-bold text-[#FDE68A] [text-shadow:0_1px_2px_rgba(38,2,6,0.9),0_0_8px_rgba(253,230,138,0.45)] sm:text-xs">
             {WEDDING_CONFIG.openingPullSubHint}
           </span>
         </motion.div>

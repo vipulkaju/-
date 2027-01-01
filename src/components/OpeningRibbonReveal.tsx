@@ -4,6 +4,7 @@ import { Settings } from 'lucide-react';
 import { WEDDING_CONFIG } from '../config/weddingConfig';
 import { LuxurySatinRibbon } from './LuxurySatinRibbon';
 import { GanpatiDadaEmblem } from './GanpatiDadaEmblem';
+import { CoverFullToran3D, CoverLuxuryRoyalFrame } from './RoyalPalaceDecor';
 
 interface OpeningRibbonRevealProps {
   onOpened: () => void;
@@ -22,7 +23,6 @@ export function OpeningRibbonReveal({
 }: OpeningRibbonRevealProps) {
   const prefersReducedMotion = useReducedMotion();
   const [isOpening, setIsOpening] = useState(false);
-  const [bgFailed, setBgFailed] = useState(false);
 
   // Lock background scroll completely while the cover page is visible and ensure top position
   useEffect(() => {
@@ -127,82 +127,53 @@ export function OpeningRibbonReveal({
       animate={prefersReducedMotion && isOpening ? { opacity: 0 } : { opacity: 1 }}
       transition={{ duration: 0.25 }}
       className={`fixed inset-0 z-[100] flex h-[100dvh] w-[100vw] flex-col items-center justify-center overflow-hidden select-none ${
-        isOpening ? 'bg-transparent' : 'bg-[#FCF7F0]'
+        isOpening ? 'bg-transparent' : 'bg-[#7A0B14]'
       }`}
     >
-      {/* Left 100% solid opaque champagne/blush brocade panel */}
+      {/* Left rich royal red door panel */}
       <motion.div
         aria-hidden="true"
         initial={{ x: '0%' }}
         animate={isOpening && !prefersReducedMotion ? { x: '-102%' } : { x: '0%' }}
         transition={{ duration: 0.94, delay: 0.28, ease: EASE_ROYAL }}
-        className="absolute inset-y-0 left-0 w-[50.5%] overflow-hidden bg-[#F4E6D8]"
+        className="royal-dark-cover-bg absolute inset-y-0 left-0 w-[50.5%] overflow-hidden"
       >
-        {!bgFailed && WEDDING_CONFIG.media.coverBrocadeBgUrl && (
-          <img
-            src={WEDDING_CONFIG.media.coverBrocadeBgUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={() => setBgFailed(true)}
-            className="h-full w-[200%] max-w-none object-cover object-left"
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#EED6C4]/35 via-transparent to-[#F8ECE0]/25" />
-        {/* Parting rose-gold/champagne seam trim visible ONLY once opening starts */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#5E060D]/32 via-[#7A0B14]/12 to-[#9C121D]/16" />
+        <div className="royal-silver-zari-overlay pointer-events-none absolute inset-0" />
         {isOpening && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#C89B4D]/45" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#E8C163]/75" />
         )}
       </motion.div>
 
-      {/* Right 100% solid opaque champagne/blush brocade panel */}
+      {/* Right rich royal red door panel */}
       <motion.div
         aria-hidden="true"
         initial={{ x: '0%' }}
         animate={isOpening && !prefersReducedMotion ? { x: '102%' } : { x: '0%' }}
         transition={{ duration: 0.94, delay: 0.28, ease: EASE_ROYAL }}
-        className="absolute inset-y-0 right-0 w-[50.5%] overflow-hidden bg-[#F4E6D8]"
+        className="royal-dark-cover-bg absolute inset-y-0 right-0 w-[50.5%] overflow-hidden"
       >
-        {!bgFailed && WEDDING_CONFIG.media.coverBrocadeBgUrl && (
-          <img
-            src={WEDDING_CONFIG.media.coverBrocadeBgUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={() => setBgFailed(true)}
-            className="absolute top-0 right-0 h-full w-[200%] max-w-none object-cover object-right"
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#EED6C4]/35 via-transparent to-[#F8ECE0]/25" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#5E060D]/32 via-[#7A0B14]/12 to-[#9C121D]/16" />
+        <div className="royal-silver-zari-overlay pointer-events-none absolute inset-0" />
         {isOpening && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-[1.5px] bg-[#C89B4D]/45" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-[1.5px] bg-[#E8C163]/75" />
         )}
       </motion.div>
 
-      {/* Seamless full-frame light champagne brocade while closed (zero center seam) */}
+      {/* Seamless full-frame rich royal red cover while closed (zero center seam, full top-to-bottom silver zari visibility) */}
       {!isOpening && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden bg-[#F4E6D8]"
+          className="royal-dark-cover-bg pointer-events-none absolute inset-0 overflow-hidden"
         >
-          {!bgFailed && WEDDING_CONFIG.media.coverBrocadeBgUrl && (
-            <img
-              src={WEDDING_CONFIG.media.coverBrocadeBgUrl}
-              alt=""
-              referrerPolicy="no-referrer"
-              onError={() => setBgFailed(true)}
-              className="h-full w-full object-cover object-center"
-            />
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(255,252,247,0.32)_0%,rgba(241,218,200,0.45)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(176,18,28,0.28)_0%,rgba(139,0,0,0.12)_58%,rgba(84,6,12,0.22)_100%)]" />
+          <div className="royal-silver-zari-overlay pointer-events-none absolute inset-0" />
         </div>
       )}
 
       {/* Main vertical royal card + interactive pull-to-open realistic satin ribbon */}
-      <div
-        className={`relative z-10 flex h-full w-full flex-col items-center justify-center overflow-hidden px-0 py-0 md:h-auto md:bg-transparent md:px-4 md:py-8 ${
-          isOpening ? 'bg-transparent' : 'bg-[#FCF7F0]'
-        }`}
-      >
-        {/* Full-bleed edge-to-edge solid blush-ivory cover on mobile; framed heirloom card on md+ desktop */}
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-hidden bg-transparent px-0 py-0 md:h-auto md:px-4 md:py-8">
+        {/* Seamless edge-to-edge on mobile (inherits continuous dark red + silver floral embroidery behind and below ribbon); framed heirloom card on md+ desktop */}
         <motion.div
           initial={{ opacity: 0, y: 18, scale: 0.97 }}
           animate={
@@ -211,29 +182,27 @@ export function OpeningRibbonReveal({
               : { opacity: 1, y: 0, scale: 1 }
           }
           transition={{ duration: isOpening ? 0.45 : 0.8, ease: EASE_ROYAL }}
-          className="relative flex w-full flex-col items-center justify-center overflow-hidden rounded-none border-0 bg-[#FCF7F0] px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-6 text-center shadow-none md:w-[420px] md:justify-between md:rounded-2xl md:border md:border-[#CFA65D]/55 md:px-9 md:py-9 md:shadow-[0_24px_64px_rgba(122,74,56,0.18)]"
+          className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-none border-0 bg-transparent px-11 pt-[max(4.75rem,calc(env(safe-area-inset-top)+4rem))] pb-6 text-center shadow-none md:h-auto md:w-[430px] md:justify-between md:rounded-2xl md:border md:border-[#E5BD60]/70 md:bg-[#7A0B14] md:px-10 md:py-10 md:shadow-[0_28px_72px_rgba(62,4,10,0.58)]"
         >
-          {/* Soft champagne-peach interior silk glow layer (100% solid opaque card underneath) */}
+          {/* Delicate silver embroidered floral motif inside framed desktop card only (mobile uses continuous full-screen layer) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFFDFB] via-[#FCF6EE] to-[#F7EADF]"
+            className="royal-silver-zari-overlay pointer-events-none absolute inset-0 hidden md:block"
           />
-          {/* Fine inner double rose-gold frame (desktop md+ only so mobile stays pure edge-to-edge) */}
+          {/* Warm rich red center glow behind Ganpati Dada on framed desktop card */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-2.5 hidden rounded-xl border border-[#D4AF6A]/45 md:block"
+            className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(circle_at_50%_45%,rgba(176,18,28,0.34)_0%,rgba(130,10,18,0.20)_56%,rgba(74,4,10,0.42)_100%)] md:block"
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-3.5 hidden rounded-lg border border-[#C98E88]/20 md:block"
-          />
+          {/* Luxury backlit golden arched frame, laser-cut jali side borders, 3D golden floral vines & fairy lights */}
+          <CoverLuxuryRoyalFrame />
 
-          {/* 1. Top Text: "જય શ્રી ચામુંડા માં" (animated fade-in + subtle golden shimmer) */}
+          {/* 1. Top Text: "જય શ્રી ચામુંડા માં" (luminous 3D champagne-gold foil on dark royal maroon) */}
           <motion.p
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.12, ease: EASE_ROYAL }}
-            className="gold-shimmer-text relative z-10 font-display text-lg font-bold tracking-wide sm:text-[1.35rem]"
+            className="gold-foil-3d-cover relative z-10 font-display text-[1.28rem] font-extrabold tracking-wider sm:text-[1.45rem]"
           >
             {WEDDING_CONFIG.coverTopBlessing}
           </motion.p>
@@ -248,31 +217,31 @@ export function OpeningRibbonReveal({
             <GanpatiDadaEmblem />
           </motion.div>
 
-          {/* 3. Just below Ganpati Dada: "॥ શ્રી ગણેશાય નમઃ ॥" */}
+          {/* 3. Just below Ganpati Dada: "॥ શ્રી ગણેશાય નમઃ ॥" (luminous 3D champagne-gold foil) */}
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.42, ease: EASE_ROYAL }}
-            className="relative z-10 font-display text-base font-semibold tracking-wider text-[#7A2A38] sm:text-lg"
+            className="gold-foil-3d-cover-sub relative z-10 font-display text-[1.08rem] font-bold tracking-widest sm:text-[1.22rem]"
           >
             {WEDDING_CONFIG.blessing}
           </motion.p>
 
-          {/* Subtle delicate divider */}
+          {/* Subtle delicate embossed antique gold divider */}
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
             transition={{ duration: 0.65, delay: 0.54, ease: EASE_ROYAL }}
             aria-hidden="true"
-            className="relative z-10 my-3 h-px w-28 bg-gradient-to-r from-transparent via-[#CFA65D] to-transparent"
+            className="relative z-10 my-3 h-[1.5px] w-32 bg-gradient-to-r from-transparent via-[#F0CE74] to-transparent shadow-[0_1px_4px_rgba(240,196,90,0.45)]"
           />
 
-          {/* 4. Bottom Text: "જય વિશ્વકર્મા દાદા" (fade-in + subtle golden shimmer) */}
+          {/* 4. Bottom Text: "જય વિશ્વકર્મા દાદા" (luminous 3D champagne-gold foil) */}
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.62, ease: EASE_ROYAL }}
-            className="gold-shimmer-deep relative z-10 font-display text-2xl font-bold tracking-wide sm:text-[1.7rem]"
+            className="gold-foil-3d-cover relative z-10 font-display text-[1.68rem] font-extrabold tracking-wide sm:text-[1.92rem]"
           >
             {WEDDING_CONFIG.coverBottomBlessing}
           </motion.p>
@@ -281,6 +250,27 @@ export function OpeningRibbonReveal({
         {/* Realistic Pull-to-Open Rose-Gold & Champagne Silk Ribbon */}
         <LuxurySatinRibbon isOpening={isOpening} onTriggerOpen={handleOpen} />
       </div>
+
+      {/* Full edge-to-edge 3D Marigold Toran + Hanging Side Garlands & Brass Bells
+          Split cleanly into left/right halves so they part smoothly with the cover doors */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ x: '0%' }}
+        animate={isOpening && !prefersReducedMotion ? { x: '-102%', opacity: 0 } : { x: '0%', opacity: 1 }}
+        transition={{ duration: 0.94, delay: 0.28, ease: EASE_ROYAL }}
+        className="pointer-events-none fixed inset-0 z-30 overflow-visible"
+      >
+        <CoverFullToran3D half="left" />
+      </motion.div>
+      <motion.div
+        aria-hidden="true"
+        initial={{ x: '0%' }}
+        animate={isOpening && !prefersReducedMotion ? { x: '102%', opacity: 0 } : { x: '0%', opacity: 1 }}
+        transition={{ duration: 0.94, delay: 0.28, ease: EASE_ROYAL }}
+        className="pointer-events-none fixed inset-0 z-30 overflow-visible"
+      >
+        <CoverFullToran3D half="right" />
+      </motion.div>
 
       {/* Discreet settings trigger visible ONLY on default non-shared cover view */}
       {showAdminTrigger && onOpenAdmin && !isOpening && (
@@ -292,7 +282,7 @@ export function OpeningRibbonReveal({
           }}
           aria-label="આમંત્રણ જનરેટર"
           title="આમંત્રણ જનરેટર"
-          className="fixed right-3 bottom-3 z-[120] flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#C9A255]/35 bg-[#FFFDF9]/55 text-[#6B1D2B]/65 opacity-45 backdrop-blur-xs transition-all hover:border-[#B68D40] hover:bg-[#FFFDF9]/90 hover:text-[#4E121D] hover:opacity-100"
+          className="fixed right-3 bottom-3 z-[120] flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E6C36B]/55 bg-[#5E060D]/75 text-[#F5D882]/85 opacity-55 backdrop-blur-xs transition-all hover:border-[#F5D882] hover:bg-[#7A0B14]/92 hover:text-[#FFF4CF] hover:opacity-100"
         >
           <Settings className="h-4 w-4" aria-hidden="true" />
         </button>

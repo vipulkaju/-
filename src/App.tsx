@@ -11,6 +11,7 @@ import { CalendarModal } from './components/CalendarModal';
 import { OpeningRibbonReveal } from './components/OpeningRibbonReveal';
 import { GuestAdminPage } from './components/GuestAdminPage';
 import { FloatingMusicButton } from './components/FloatingMusicButton';
+import { FallingWeddingPetals } from './components/RoyalPalaceDecor';
 import { parseInviteParams, type InviteParams } from './utils/guestInvite';
 import { weddingMusic } from './utils/weddingMusic';
 
@@ -155,7 +156,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="paper-grain relative min-h-[100dvh] w-full overflow-x-clip bg-[#FAF6F0] text-[#2B1E1A]">
+      <main className="royal-mandala-bg relative min-h-[100dvh] w-full overflow-x-clip bg-[#DDE0E4] text-[#471419]">
         {/* Royal opening ribbon reveal overlay shown on initial load */}
         {!isInvitationOpened && (
           <OpeningRibbonReveal
@@ -168,7 +169,10 @@ export default function App() {
 
         {/* Elegant royal-gold floating music mute/unmute button */}
         {isInvitationOpened && (
-          <FloatingMusicButton isPlaying={isMusicPlaying} onToggle={handleToggleMusic} />
+          <>
+            <FallingWeddingPetals />
+            <FloatingMusicButton isPlaying={isMusicPlaying} onToggle={handleToggleMusic} />
+          </>
         )}
 
         {/* Clean floating wedding ring tucked on the right edge */}

@@ -10,6 +10,7 @@ import {
 } from 'framer-motion';
 import { WEDDING_CONFIG } from '../config/weddingConfig';
 import { FallbackHandSvg, GoldDivider } from './WeddingMotifs';
+import { GoldenHeadingAura } from './RoyalPalaceDecor';
 
 const EASE_ROYAL = [0.16, 1, 0.3, 1] as const;
 
@@ -99,6 +100,7 @@ function ScrollWord({
   start,
   end,
   isLast,
+  wordClassName = '',
 }: {
   word: string;
   index: number;
@@ -107,6 +109,7 @@ function ScrollWord({
   start: number;
   end: number;
   isLast: boolean;
+  wordClassName?: string;
 }) {
   const step = (end - start) / Math.max(1, total);
   const wStart = start + index * step * 0.85;
@@ -116,7 +119,10 @@ function ScrollWord({
   const y = useTransform(progress, [wStart, wEnd], [12, 0]);
 
   return (
-    <motion.span style={{ opacity, y }} className="inline-block will-change-transform">
+    <motion.span
+      style={{ opacity, y }}
+      className={`inline-block will-change-transform ${wordClassName}`.trim()}
+    >
       {word}
       {!isLast ? '\u00A0' : ''}
     </motion.span>
@@ -132,6 +138,7 @@ function ScrollRevealWords({
   start,
   end,
   className = '',
+  wordClassName = '',
   as = 'p',
 }: {
   text: string;
@@ -139,6 +146,7 @@ function ScrollRevealWords({
   start: number;
   end: number;
   className?: string;
+  wordClassName?: string;
   as?: 'p' | 'span' | 'h2';
 }) {
   const prefersReducedMotion = useReducedMotion();
@@ -146,7 +154,7 @@ function ScrollRevealWords({
   const Tag = as;
 
   if (prefersReducedMotion) {
-    return <Tag className={className}>{text}</Tag>;
+    return <Tag className={`${className} ${wordClassName}`.trim()}>{text}</Tag>;
   }
 
   return (
@@ -161,6 +169,7 @@ function ScrollRevealWords({
           start={start}
           end={end}
           isLast={i === words.length - 1}
+          wordClassName={wordClassName}
         />
       ))}
     </Tag>
@@ -230,7 +239,7 @@ function CouplePortrait({
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className="relative flex h-20 w-20 items-end justify-center overflow-hidden rounded-full border-2 border-[#D5B56E] bg-transparent shadow-[0_12px_26px_rgba(78,18,29,0.2),0_0_14px_rgba(213,181,110,0.38)] sm:h-24 sm:w-24 lg:h-[104px] lg:w-[104px]"
+        className="relative flex h-20 w-20 items-end justify-center overflow-hidden rounded-full border-2 border-[#F0CA6C] bg-gradient-to-b from-[#8A0E18]/75 to-[#4A040A]/85 shadow-[0_14px_28px_rgba(20,2,4,0.58),0_0_20px_rgba(240,198,94,0.48),inset_0_0_14px_rgba(255,224,132,0.28)] sm:h-24 sm:w-24 lg:h-[104px] lg:w-[104px]"
       >
         {!failed && src ? (
           <img
@@ -238,10 +247,10 @@ function CouplePortrait({
             alt={alt}
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className="h-[106%] w-[106%] max-w-none select-none object-contain object-bottom"
+            className="h-[106%] w-[106%] max-w-none select-none object-contain object-bottom drop-shadow-[0_6px_12px_rgba(20,2,4,0.45)]"
           />
         ) : (
-          <span className="font-display text-2xl font-bold text-[#6B1D2B]">
+          <span className="font-display text-2xl font-bold text-[#FCE6A2]">
             {fallbackInitial}
           </span>
         )}
@@ -330,29 +339,40 @@ function RoyalCoupleCard3D({
                   transformStyle: 'preserve-3d',
                 }
           }
-          className="group relative flex h-full flex-col items-center justify-start gap-2.5 overflow-hidden rounded-2xl border border-[#DFC9A1] bg-gradient-to-br from-[#FFFDFB]/95 via-[#FFFBF3]/94 to-[#F8EFE2]/92 px-3 py-4 text-center shadow-[0_18px_36px_rgba(78,18,29,0.1),0_4px_12px_rgba(182,141,64,0.14),inset_0_1px_0_rgba(255,255,255,0.9)] transition-shadow duration-300 hover:shadow-[0_24px_48px_rgba(78,18,29,0.15),0_8px_20px_rgba(182,141,64,0.22),inset_0_1px_0_rgba(255,255,255,1)] will-change-transform sm:gap-3 sm:px-6 sm:py-5"
+          className="group relative flex h-full flex-col items-center justify-start gap-2.5 overflow-hidden rounded-2xl border-2 border-[#E6BF62]/90 bg-gradient-to-b from-[#7A0B14] via-[#62070F] to-[#4A040A] px-3 py-4 text-center shadow-[0_26px_52px_-8px_rgba(38,4,8,0.58),0_12px_24px_-6px_rgba(98,8,16,0.42),inset_0_0_26px_rgba(240,196,92,0.18),inset_0_1px_0_rgba(255,244,202,0.55)] transition-shadow duration-300 hover:shadow-[0_32px_64px_-10px_rgba(32,2,6,0.68),0_14px_30px_-6px_rgba(182,134,38,0.38),inset_0_0_32px_rgba(245,204,104,0.26),inset_0_1px_0_rgba(255,248,218,0.72)] will-change-transform sm:gap-3 sm:px-6 sm:py-5"
         >
-          {/* Periodic light metallic gold shimmer sweep across card surface */}
+          {/* Delicate silver embroidered floral motif blended over rich dark royal red */}
+          <div
+            aria-hidden="true"
+            className="royal-silver-zari-overlay pointer-events-none absolute inset-0"
+            style={{ opacity: 0.2 }}
+          />
+          {/* Deep ruby-gold radial glow behind portrait and embossed gold typography */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(176,24,36,0.34)_0%,rgba(94,8,16,0.14)_56%,rgba(36,2,6,0.46)_100%)]"
+          />
+          {/* Periodic soft metallic champagne-gold shimmer sweep across dark 3D card surface */}
           {!prefersReducedMotion && (
             <motion.div
               aria-hidden="true"
               initial={{ x: '-140%' }}
               animate={{ x: ['-140%', '220%'] }}
               transition={{
-                duration: 3.4,
+                duration: 3.6,
                 delay: side === 'left' ? 0.6 : 1.9,
                 repeat: Infinity,
                 repeatDelay: 4.2,
                 ease: 'easeInOut',
               }}
-              className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#F1D99C]/35 to-transparent"
+              className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#FBE293]/18 to-transparent"
             />
           )}
 
-          {/* Fine inner highlight rim */}
+          {/* Crisp double inner antique gold rim */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[3px] rounded-[13px] border border-[#D5B56E]/25"
+            className="pointer-events-none absolute inset-[4px] rounded-[12px] border border-[#F0CE74]/42 shadow-[inset_0_1px_0_rgba(255,244,202,0.22)]"
           />
 
           {children}
@@ -421,10 +441,10 @@ export function CoupleRevealSection() {
       aria-label={WEDDING_CONFIG.sectionTitles.revealEyebrow}
     >
       <div className="sticky top-0 flex h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-8 sm:py-8">
-        {/* Subtle parchment background warmth */}
+        {/* Exact cover-page soft blush-crimson & golden radial warmth */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(250,246,240,0.92)_0%,rgba(250,246,240,0.48)_68%,transparent_100%)]"
+          className="royal-cover-glow pointer-events-none absolute inset-0"
         />
 
         {/* Soft translucent floating golden petals & light dust drifting in 3D space */}
@@ -438,11 +458,12 @@ export function CoupleRevealSection() {
             progress={smooth}
             start={0.08}
             end={0.22}
-            className="text-xs font-semibold tracking-widest text-[#9C7834] sm:text-sm"
+            className="gold-foil-3d-body text-xs font-bold tracking-widest sm:text-sm"
           />
 
-          {/* Sculpted 3D metallic gold typography with scroll-linked depth parallax lift */}
-          <div style={{ perspective: '900px' }} className="mt-2 sm:mt-3">
+          {/* Sculpted 3D metallic antique gold foil typography with scroll-linked depth parallax lift */}
+          <div style={{ perspective: '900px' }} className="relative isolate mt-2 w-full sm:mt-3">
+            <GoldenHeadingAura compact />
             <motion.div
               style={
                 prefersReducedMotion
@@ -456,20 +477,14 @@ export function CoupleRevealSection() {
               }
               className="will-change-transform"
             >
-              <h2
-                className="font-display text-[clamp(2rem,6.6vw,4.35rem)] font-bold leading-[1.18] text-[#4E121D]"
-                style={{
-                  textShadow:
-                    '0 1px 0 rgba(236, 206, 134, 0.72), 0 2px 0 rgba(182, 141, 64, 0.36), 0 6px 14px rgba(78, 18, 29, 0.14), 0 14px 28px rgba(78, 18, 29, 0.08)',
-                }}
-              >
+              <h2 className="font-display text-[clamp(2rem,6.6vw,4.35rem)] font-extrabold leading-[1.18]">
                 <motion.span
                   style={
                     prefersReducedMotion
                       ? undefined
                       : { opacity: groomWordOpacity, x: groomWordX }
                   }
-                  className="inline-block will-change-transform"
+                  className="gold-foil-3d inline-block will-change-transform"
                 >
                   {WEDDING_CONFIG.couple.groomFirstName}
                 </motion.span>
@@ -479,7 +494,7 @@ export function CoupleRevealSection() {
                       ? undefined
                       : { opacity: connWordOpacity, scale: connWordScale }
                   }
-                  className="mx-2.5 inline-block font-normal text-[#B68D40] will-change-transform sm:mx-4"
+                  className="gold-foil-3d-sub mx-2.5 inline-block font-semibold will-change-transform sm:mx-4"
                 >
                   {WEDDING_CONFIG.couple.connector}
                 </motion.span>
@@ -489,7 +504,7 @@ export function CoupleRevealSection() {
                       ? undefined
                       : { opacity: brideWordOpacity, x: brideWordX }
                   }
-                  className="inline-block will-change-transform"
+                  className="gold-foil-3d inline-block will-change-transform"
                 >
                   {WEDDING_CONFIG.couple.brideFirstName}
                 </motion.span>
@@ -629,7 +644,7 @@ export function CoupleRevealSection() {
               progress={smooth}
               start={0.65}
               end={0.79}
-              className="font-display text-lg font-semibold leading-snug text-[#6B1D2B] sm:text-2xl lg:text-[1.65rem]"
+              className="gold-foil-3d-body font-display text-lg font-bold leading-snug sm:text-2xl lg:text-[1.65rem]"
             />
 
             <ScrollRevealWords
@@ -638,11 +653,11 @@ export function CoupleRevealSection() {
               progress={smooth}
               start={0.73}
               end={0.86}
-              className="mt-2 max-w-xl text-xs leading-relaxed text-[#6E5852] sm:text-sm lg:text-[15px]"
+              className="gold-foil-3d-body mt-2 max-w-xl text-xs font-medium leading-relaxed sm:text-sm lg:text-[15px]"
             />
 
             {/* Interactive 3D Groom & Bride cards: centered vertical stack (photo top, highlighted name middle, bold dark parents bottom) */}
-            <div className="mt-4 grid w-full max-w-3xl grid-cols-2 items-stretch gap-3 border-t border-[#E4D7C5] pt-4 sm:mt-5 sm:gap-5 sm:pt-5">
+            <div className="mt-4 grid w-full max-w-3xl grid-cols-2 items-stretch gap-3 border-t border-[#C99D44]/55 pt-4 sm:mt-5 sm:gap-5 sm:pt-5">
               {/* Groom 3D interactive card */}
               <RoyalCoupleCard3D side="left" progress={smooth} start={0.76} end={0.89}>
                 <CouplePortrait
@@ -655,14 +670,15 @@ export function CoupleRevealSection() {
                   className="relative z-10 flex w-full flex-col items-center text-center"
                   style={{ transform: 'translateZ(14px)' }}
                 >
-                  <div className="inline-flex items-center justify-center rounded-full border border-[#D5B56E]/75 bg-gradient-to-r from-[#F9EEDB] via-[#FFF9EE] to-[#F9EEDB] px-3.5 py-1 shadow-[0_4px_14px_rgba(182,141,64,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] sm:px-5 sm:py-1.5">
+                  <div className="inline-flex items-center justify-center rounded-full border border-[#F0CA6C]/80 bg-gradient-to-r from-[#52050B] via-[#7A0B14] to-[#52050B] px-3.5 py-1 shadow-[0_6px_16px_rgba(22,2,4,0.48),inset_0_1px_0_rgba(255,244,202,0.36)] sm:px-5 sm:py-1.5">
                     <ScrollRevealWords
                       as="p"
                       text={WEDDING_CONFIG.couple.groomFullName}
                       progress={smooth}
                       start={0.82}
                       end={0.89}
-                      className="font-display text-base font-extrabold tracking-wide text-[#4E121D] sm:text-xl lg:text-[1.45rem]"
+                      className="font-display text-base font-extrabold tracking-wide sm:text-xl lg:text-[1.45rem]"
+                      wordClassName="gold-foil-3d-cover"
                     />
                   </div>
                   <ScrollRevealWords
@@ -671,7 +687,8 @@ export function CoupleRevealSection() {
                     progress={smooth}
                     start={0.85}
                     end={0.95}
-                    className="mt-2 text-[12px] font-semibold leading-snug text-[#2B1418] sm:mt-2.5 sm:text-[14px] sm:font-bold sm:leading-relaxed lg:text-[14.5px]"
+                    className="mt-2 text-[12px] font-semibold leading-snug sm:mt-2.5 sm:text-[14px] sm:font-bold sm:leading-relaxed lg:text-[14.5px]"
+                    wordClassName="gold-foil-3d-cover-body"
                   />
                 </div>
               </RoyalCoupleCard3D>
@@ -688,14 +705,15 @@ export function CoupleRevealSection() {
                   className="relative z-10 flex w-full flex-col items-center text-center"
                   style={{ transform: 'translateZ(14px)' }}
                 >
-                  <div className="inline-flex items-center justify-center rounded-full border border-[#D5B56E]/75 bg-gradient-to-r from-[#F9EEDB] via-[#FFF9EE] to-[#F9EEDB] px-3.5 py-1 shadow-[0_4px_14px_rgba(182,141,64,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] sm:px-5 sm:py-1.5">
+                  <div className="inline-flex items-center justify-center rounded-full border border-[#F0CA6C]/80 bg-gradient-to-r from-[#52050B] via-[#7A0B14] to-[#52050B] px-3.5 py-1 shadow-[0_6px_16px_rgba(22,2,4,0.48),inset_0_1px_0_rgba(255,244,202,0.36)] sm:px-5 sm:py-1.5">
                     <ScrollRevealWords
                       as="p"
                       text={WEDDING_CONFIG.couple.brideFullName}
                       progress={smooth}
                       start={0.85}
                       end={0.92}
-                      className="font-display text-base font-extrabold tracking-wide text-[#4E121D] sm:text-xl lg:text-[1.45rem]"
+                      className="font-display text-base font-extrabold tracking-wide sm:text-xl lg:text-[1.45rem]"
+                      wordClassName="gold-foil-3d-cover"
                     />
                   </div>
                   <ScrollRevealWords
@@ -704,7 +722,8 @@ export function CoupleRevealSection() {
                     progress={smooth}
                     start={0.88}
                     end={0.98}
-                    className="mt-2 text-[12px] font-semibold leading-snug text-[#2B1418] sm:mt-2.5 sm:text-[14px] sm:font-bold sm:leading-relaxed lg:text-[14.5px]"
+                    className="mt-2 text-[12px] font-semibold leading-snug sm:mt-2.5 sm:text-[14px] sm:font-bold sm:leading-relaxed lg:text-[14.5px]"
+                    wordClassName="gold-foil-3d-cover-body"
                   />
                 </div>
               </RoyalCoupleCard3D>

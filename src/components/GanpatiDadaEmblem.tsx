@@ -102,7 +102,7 @@ export function GanpatiDadaEmblem({ className = '' }: GanpatiDadaEmblemProps) {
             className="h-full w-full select-none object-contain"
           />
         ) : (
-          <span className="font-display text-lg font-bold text-[#6B1D2B]">
+          <span className="font-display text-lg font-bold text-[#F6DA86]">
             ॥ શ્રી ગણેશાય નમઃ ॥
           </span>
         )}

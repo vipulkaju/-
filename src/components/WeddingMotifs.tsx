@@ -84,18 +84,18 @@ export function GaneshaCrest({ className = 'w-14 h-14' }: { className?: string }
 export function GoldDivider({ className = 'w-48' }: { className?: string }) {
   return (
     <div className={`flex items-center justify-center gap-3 ${className}`} aria-hidden="true">
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B68D40]/60 to-[#B68D40]" />
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#A97A22]/65 to-[#A97A22]" />
       <svg viewBox="0 0 24 14" fill="none" className="h-3.5 w-6 shrink-0">
         <path
           d="M12 1L16 7L12 13L8 7L12 1Z"
-          fill="#FAF6F0"
-          stroke="#B68D40"
+          fill="#DDE0E4"
+          stroke="#A8B0BC"
           strokeWidth="1.3"
         />
-        <circle cx="12" cy="7" r="1.8" fill="#6B1D2B" />
-        <path d="M2 7H6M18 7H22" stroke="#B68D40" strokeWidth="1.1" strokeLinecap="round" />
+        <circle cx="12" cy="7" r="1.8" fill="#7A0B14" />
+        <path d="M2 7H6M18 7H22" stroke="#A97A22" strokeWidth="1.1" strokeLinecap="round" />
       </svg>
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#B68D40]/60 to-[#B68D40]" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#A97A22]/65 to-[#A97A22]" />
     </div>
   );
 }
