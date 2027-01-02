@@ -46,20 +46,20 @@ export function CalendarModal({ event, filename, onClose }: CalendarModalProps) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#2B1E1A]/45 backdrop-blur-xs"
+            className="absolute inset-0 bg-[#2B1E1A]/52 will-change-[opacity]"
           />
 
           {/* Bottom sheet on mobile, centered card on desktop */}
           <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.98 }}
+            initial={{ opacity: 0, y: 36, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 32, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="royal-mandala-bg relative z-10 w-full max-w-md overflow-hidden rounded-t-3xl border border-[#B2B9C4]/90 bg-[#DDE0E4] p-6 pb-8 shadow-2xl sm:rounded-3xl sm:p-7"
+            exit={{ opacity: 0, y: 28, scale: 0.97 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="royal-mandala-bg relative z-10 w-full max-w-md overflow-hidden rounded-t-3xl border border-[#B2B9C4]/90 bg-[#DDE0E4] p-6 pb-8 shadow-2xl will-change-[transform,opacity] sm:rounded-3xl sm:p-7"
           >
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#E8EBEE]/70 backdrop-blur-[2px]" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#E8EBEE]/78" />
             <div className="relative z-10">
             {/* Mobile grab handle */}
             <div

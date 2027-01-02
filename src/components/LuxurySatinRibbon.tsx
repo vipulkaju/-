@@ -16,7 +16,7 @@ interface LuxurySatinRibbonProps {
 }
 
 const EASE_ROYAL = [0.22, 1, 0.36, 1] as const;
-const EASE_SILK_UNTIE = [0.3, 0.04, 0.22, 1] as const;
+const EASE_SILK_UNTIE = [0.22, 1, 0.36, 1] as const;
 const PULL_THRESHOLD = 72;
 
 // Precomputed deterministic radial golden sparkle burst radiating from behind the knot
@@ -93,8 +93,8 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
         {/* Soft natural drop shadow resting on the royal card beneath the silk strap */}
         <motion.div
           animate={isOpening ? { opacity: 0, scaleY: 0.6 } : { opacity: 1, scaleY: 1 }}
-          transition={{ duration: 0.42, delay: 0.08 }}
-          className="absolute inset-x-0 top-[76%] h-6 bg-gradient-to-b from-[#3A160B]/32 via-[#4A1C0E]/14 to-transparent blur-[5px]"
+          transition={{ duration: 0.4, delay: 0.06, ease: EASE_ROYAL }}
+          className="absolute inset-x-0 top-[76%] h-6 bg-gradient-to-b from-[#3A160B]/28 via-[#4A1C0E]/12 to-transparent will-change-[transform,opacity]"
         />
 
         {/* Left real-fabric champagne-gold satin ribbon strap */}
@@ -198,7 +198,7 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
                 transformOrigin: '50% 34%',
                 transformPerspective: 950,
               }}
-              className="pointer-events-none relative h-full w-full will-change-transform"
+              className="pointer-events-none relative h-full w-full will-change-[transform,opacity]"
             >
               <div className="ribbon-photo-sway h-full w-full">
                 <img
@@ -206,7 +206,7 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
                   alt="રિબિન ખોલીને આમંત્રણ જુઓ"
                   draggable={false}
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-contain select-none drop-shadow-[0_12px_16px_rgba(68,26,14,0.34)] drop-shadow-[0_4px_6px_rgba(68,26,14,0.2)]"
+                  className="h-full w-full object-contain select-none drop-shadow-[0_10px_14px_rgba(68,26,14,0.3)]"
                 />
               </div>
             </motion.div>
@@ -236,7 +236,7 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
                   transformOrigin: '45% 34%',
                   transformPerspective: 900,
                 }}
-                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none drop-shadow-[0_12px_14px_rgba(68,26,14,0.32)] will-change-transform"
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none will-change-[transform,opacity]"
               />
 
               {/* Right loop + right tail sliding apart in 3D */}
@@ -260,7 +260,7 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
                   transformOrigin: '55% 34%',
                   transformPerspective: 900,
                 }}
-                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none drop-shadow-[0_12px_14px_rgba(68,26,14,0.32)] will-change-transform"
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none will-change-[transform,opacity]"
               />
 
               {/* Center gathered silk knot loosening & opening gently in 3D */}
@@ -282,7 +282,7 @@ export function LuxurySatinRibbon({ isOpening, onTriggerOpen }: LuxurySatinRibbo
                   transformOrigin: '50% 34%',
                   transformPerspective: 900,
                 }}
-                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none drop-shadow-[0_8px_12px_rgba(52,18,8,0.38)] will-change-transform"
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none will-change-[transform,opacity]"
               />
 
               {/* Subtle warm golden sparkle burst emitted as the knot unties */}

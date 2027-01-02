@@ -89,8 +89,8 @@ export function VenueFooter({ onOpenMainCalendar }: VenueFooterProps) {
           </div>
 
           {/* Address & primary action buttons */}
-          <div className="relative flex flex-col justify-between p-6 sm:p-9 lg:col-span-6 lg:p-10">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#E8EBEE]/66 backdrop-blur-[2px]" />
+          <div className="relative flex flex-col justify-between p-6 [contain:layout_style_paint] sm:p-9 lg:col-span-6 lg:p-10">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#E8EBEE]/72" />
             <div aria-hidden="true" className="royal-cover-glow pointer-events-none absolute inset-0" />
             <div className="relative z-10">
               <div className="flex items-start gap-3">

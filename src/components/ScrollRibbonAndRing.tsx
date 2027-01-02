@@ -50,7 +50,7 @@ export function ScrollRibbonAndRing() {
 
     const observer = new ResizeObserver(update);
     observer.observe(document.body);
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', update, { passive: true });
     const timer = window.setTimeout(update, 600);
     return () => {
       observer.disconnect();
@@ -99,7 +99,7 @@ export function ScrollRibbonAndRing() {
         className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[3px] bg-[#E4D7C5]/40"
       >
         <motion.div
-          className="h-full origin-left bg-gradient-to-r from-[#B68D40] via-[#6B1D2B] to-[#D5B56E]"
+          className="h-full origin-left bg-gradient-to-r from-[#B68D40] via-[#6B1D2B] to-[#D5B56E] will-change-transform"
           style={{ scaleX: topBarScale }}
         />
       </div>
@@ -109,6 +109,7 @@ export function ScrollRibbonAndRing() {
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-[25] overflow-hidden"
+          style={{ transform: 'translateZ(0)' }}
         >
           <motion.div
             style={{
@@ -118,7 +119,7 @@ export function ScrollRibbonAndRing() {
               scale: ringScale,
               opacity: ringOpacity,
             }}
-            className="absolute top-0 left-0 -mt-5 -ml-5 flex h-10 w-10 items-center justify-center sm:-mt-6 sm:-ml-6 sm:h-12 sm:w-12 lg:-mt-7 lg:-ml-7 lg:h-14 lg:w-14"
+            className="absolute top-0 left-0 -mt-5 -ml-5 flex h-10 w-10 items-center justify-center will-change-[transform,opacity] sm:-mt-6 sm:-ml-6 sm:h-12 sm:w-12 lg:-mt-7 lg:-ml-7 lg:h-14 lg:w-14"
           >
             <WeddingRingMark
               customImageUrl={WEDDING_CONFIG.media.customRingPngUrl}

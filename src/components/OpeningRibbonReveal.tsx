@@ -8,6 +8,7 @@ import { CoverFullToran3D, CoverLuxuryRoyalFrame } from './RoyalPalaceDecor';
 
 interface OpeningRibbonRevealProps {
   onOpened: () => void;
+  onOpeningStart?: () => void;
   showAdminTrigger?: boolean;
   onOpenAdmin?: () => void;
   onStartMusic?: () => void;
@@ -17,6 +18,7 @@ const EASE_ROYAL = [0.22, 1, 0.36, 1] as const;
 
 export function OpeningRibbonReveal({
   onOpened,
+  onOpeningStart,
   showAdminTrigger = false,
   onOpenAdmin,
   onStartMusic,
@@ -102,7 +104,8 @@ export function OpeningRibbonReveal({
     document.body.scrollTop = 0;
 
     setIsOpening(true);
-    const delay = prefersReducedMotion ? 260 : 1280;
+    onOpeningStart?.();
+    const delay = prefersReducedMotion ? 260 : 1240;
     window.setTimeout(() => {
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
@@ -126,17 +129,19 @@ export function OpeningRibbonReveal({
       initial={{ opacity: 1 }}
       animate={prefersReducedMotion && isOpening ? { opacity: 0 } : { opacity: 1 }}
       transition={{ duration: 0.25 }}
-      className={`fixed inset-0 z-[100] flex h-[100dvh] w-[100vw] flex-col items-center justify-center overflow-hidden select-none ${
+      style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
+      className={`fixed inset-0 z-[100] flex h-[100dvh] w-[100vw] flex-col items-center justify-center overflow-hidden select-none will-change-[transform,opacity] ${
         isOpening ? 'bg-transparent' : 'bg-[#7A0B14]'
       }`}
     >
       {/* Left rich royal red door panel */}
       <motion.div
         aria-hidden="true"
-        initial={{ x: '0%' }}
-        animate={isOpening && !prefersReducedMotion ? { x: '-102%' } : { x: '0%' }}
-        transition={{ duration: 0.94, delay: 0.28, ease: EASE_ROYAL }}
-        className="royal-dark-cover-bg absolute inset-y-0 left-0 w-[50.5%] overflow-hidden"
+        initial={{ x: '0%', rotateY: 0 }}
+        animate={isOpening && !prefersReducedMotion ? { x: '-102%', rotateY: 16 } : { x: '0%', rotateY: 0 }}
+        transition={{ duration: 0.92, delay: 0.24, ease: EASE_ROYAL }}
+        style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', transformPerspective: 1200 }}
+        className="royal-dark-cover-bg absolute inset-y-0 left-0 w-[50.5%] overflow-hidden will-change-transform"
       >
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#5E060D]/32 via-[#7A0B14]/12 to-[#9C121D]/16" />
         <div className="royal-silver-zari-overlay pointer-events-none absolute inset-0" />
@@ -148,10 +153,11 @@ export function OpeningRibbonReveal({
       {/* Right rich royal red door panel */}
       <motion.div
         aria-hidden="true"
-        initial={{ x: '0%' }}
-        animate={isOpening && !prefersReducedMotion ? { x: '102%' } : { x: '0%' }}
-        transition={{ duration: 0.94, delay: 0.28, ease: EASE_ROYAL }}
-        className="royal-dark-cover-bg absolute inset-y-0 right-0 w-[50.5%] overflow-hidden"
+        initial={{ x: '0%', rotateY: 0 }}
+        animate={isOpening && !prefersReducedMotion ? { x: '102%', rotateY: -16 } : { x: '0%', rotateY: 0 }}
+        transition={{ duration: 0.92, delay: 0.24, ease: EASE_ROYAL }}
+        style={{ transformOrigin: 'right center', backfaceVisibility: 'hidden', transformPerspective: 1200 }}
+        className="royal-dark-cover-bg absolute inset-y-0 right-0 w-[50.5%] overflow-hidden will-change-transform"
       >
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#5E060D]/32 via-[#7A0B14]/12 to-[#9C121D]/16" />
         <div className="royal-silver-zari-overlay pointer-events-none absolute inset-0" />
@@ -255,19 +261,19 @@ export function OpeningRibbonReveal({
           Split cleanly into left/right halves so they part smoothly with the cover doors */}
       <motion.div
         aria-hidden="true"
-        initial={{ x: '0%' }}
+        initial={{ x: '0%', opacity: 1 }}
         animate={isOpening && !prefersReducedMotion ? { x: '-102%', opacity: 0 } : { x: '0%', opacity: 1 }}
-        transition={{ duration: 0.94, delay: 0.28, ease: EASE_ROYAL }}
-        className="pointer-events-none fixed inset-0 z-30 overflow-visible"
+        transition={{ duration: 0.92, delay: 0.24, ease: EASE_ROYAL }}
+        className="pointer-events-none fixed inset-0 z-30 overflow-visible will-change-[transform,opacity]"
       >
         <CoverFullToran3D half="left" />
       </motion.div>
       <motion.div
         aria-hidden="true"
-        initial={{ x: '0%' }}
+        initial={{ x: '0%', opacity: 1 }}
         animate={isOpening && !prefersReducedMotion ? { x: '102%', opacity: 0 } : { x: '0%', opacity: 1 }}
-        transition={{ duration: 0.94, delay: 0.28, ease: EASE_ROYAL }}
-        className="pointer-events-none fixed inset-0 z-30 overflow-visible"
+        transition={{ duration: 0.92, delay: 0.24, ease: EASE_ROYAL }}
+        className="pointer-events-none fixed inset-0 z-30 overflow-visible will-change-[transform,opacity]"
       >
         <CoverFullToran3D half="right" />
       </motion.div>
@@ -282,7 +288,7 @@ export function OpeningRibbonReveal({
           }}
           aria-label="આમંત્રણ જનરેટર"
           title="આમંત્રણ જનરેટર"
-          className="fixed right-3 bottom-3 z-[120] flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E6C36B]/55 bg-[#5E060D]/75 text-[#F5D882]/85 opacity-55 backdrop-blur-xs transition-all hover:border-[#F5D882] hover:bg-[#7A0B14]/92 hover:text-[#FFF4CF] hover:opacity-100"
+          className="fixed right-3 bottom-3 z-[120] flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E6C36B]/55 bg-[#5E060D]/88 text-[#F5D882]/85 opacity-60 transition-[transform,opacity] duration-200 hover:border-[#F5D882] hover:bg-[#7A0B14] hover:text-[#FFF4CF] hover:opacity-100 active:scale-95"
         >
           <Settings className="h-4 w-4" aria-hidden="true" />
         </button>

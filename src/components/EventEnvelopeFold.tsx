@@ -150,14 +150,14 @@ export function EventEnvelopeFold({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-b-2xl border-t border-[#C9A863]/45 [overflow-anchor:none] ${
+      className={`relative overflow-hidden rounded-b-2xl border-t border-[#C9A863]/45 [overflow-anchor:none] [contain:layout_style_paint] ${
         disableTransitions ? 'envelope-auto-close' : ''
       }`}
     >
       {/* Revealed event details — GPU transform + opacity only (zero height / max-height / box-shadow transition) */}
       <div
         aria-hidden={!isOpen}
-        className={isOpen ? 'relative will-change-transform' : 'pointer-events-none hidden'}
+        className={isOpen ? 'relative will-change-[transform,opacity]' : 'pointer-events-none hidden'}
         style={
           isOpen
             ? {
@@ -167,7 +167,7 @@ export function EventEnvelopeFold({
                   : 'translate3d(0, 12px, 0) scale(0.98)',
                 transition: disableTransitions
                   ? 'none'
-                  : 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms, opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) 80ms',
+                  : 'transform 460ms cubic-bezier(0.25, 1, 0.5, 1) 70ms, opacity 380ms cubic-bezier(0.25, 1, 0.5, 1) 70ms',
               }
             : undefined
         }
@@ -186,7 +186,7 @@ export function EventEnvelopeFold({
             opacity: flapsAreOpen ? 0 : 1,
             transition: disableTransitions
               ? 'none'
-              : `opacity 360ms ease ${isOpen ? '220ms' : '0ms'}`,
+              : `opacity 360ms cubic-bezier(0.25, 1, 0.5, 1) ${isOpen ? '220ms' : '0ms'}`,
           }}
         >
           {/* Warm interior glow revealed momentarily behind parting flaps */}
@@ -216,7 +216,7 @@ export function EventEnvelopeFold({
                   backgroundPosition: 'center',
                   transition: disableTransitions
                     ? 'none'
-                    : `transform 520ms cubic-bezier(0.22, 1, 0.36, 1) ${
+                    : `transform 520ms cubic-bezier(0.25, 1, 0.5, 1) ${
                         isOpen ? flap.delay : 0
                       }s`,
                 }}

@@ -59,7 +59,7 @@ const VIVAH_SPARKLES = [
 export function EventCardLiveBackdrop({ accentStyle }: EventCardLiveBackdropProps) {
   if (accentStyle === 'sangeet') {
     return (
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl">
+      <div aria-hidden="true" style={{ transform: 'translateZ(0)' }} className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl [contain:layout_style_paint]">
         {/* Visible expanding musical rhythm wave rings */}
         <span className="ev-rhythm-wave absolute right-6 bottom-5 h-28 w-28 rounded-full border-2 border-[#C87D10]/55" />
         <span
@@ -108,7 +108,7 @@ export function EventCardLiveBackdrop({ accentStyle }: EventCardLiveBackdropProp
 
   if (accentStyle === 'mandap') {
     return (
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl">
+      <div aria-hidden="true" style={{ transform: 'translateZ(0)' }} className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl [contain:layout_style_paint]">
         {/* Visible rotating morning sun rays aura */}
         <div
           className="ev-sunrays-spin absolute -top-20 -right-20 h-56 w-56 opacity-40"
@@ -137,7 +137,7 @@ export function EventCardLiveBackdrop({ accentStyle }: EventCardLiveBackdropProp
 
   if (accentStyle === 'bhojan') {
     return (
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl">
+      <div aria-hidden="true" style={{ transform: 'translateZ(0)' }} className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl [contain:layout_style_paint]">
         {/* Warm inviting golden dining sheen along bottom */}
         <span className="ev-diya-flicker absolute inset-x-0 bottom-0 h-32 bg-[radial-gradient(ellipse_at_50%_100%,rgba(217,119,6,0.34)_0%,rgba(245,158,11,0.12)_52%,transparent_78%)]" />
         {/* Crisp upward-floating aroma wisps & sparkling golden particles */}
@@ -168,7 +168,7 @@ export function EventCardLiveBackdrop({ accentStyle }: EventCardLiveBackdropProp
 
   if (accentStyle === 'jaan') {
     return (
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl">
+      <div aria-hidden="true" style={{ transform: 'translateZ(0)' }} className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl [contain:layout_style_paint]">
         {/* Rhythmic dhol-nagara golden & crimson pulse rings */}
         <span className="ev-dhol-pulse absolute right-6 bottom-6 h-28 w-28 rounded-full border-2 border-[#C87D10]/65" />
         <span
@@ -199,7 +199,7 @@ export function EventCardLiveBackdrop({ accentStyle }: EventCardLiveBackdropProp
 
   // Default / 'vivah': warm romantic golden radiance, falling crimson-pink petals & twinkling stardust
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl">
+    <div aria-hidden="true" style={{ transform: 'translateZ(0)' }} className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-2xl [contain:layout_style_paint]">
       {/* Warm romantic golden center aura */}
       <span className="ev-diya-flicker absolute top-1/2 left-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.34)_0%,rgba(217,119,6,0.14)_52%,transparent_76%)]" />
       {/* Drifting crimson-rose petals */}

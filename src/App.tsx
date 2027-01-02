@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { WEDDING_CONFIG, type WeddingEvent } from './config/weddingConfig';
 import { type CalendarEventPayload } from './utils/calendar';
 import { ScrollRibbonAndRing } from './components/ScrollRibbonAndRing';
@@ -28,6 +28,7 @@ function resetScrollToTop() {
 
 export default function App() {
   const [inviteParams, setInviteParams] = useState<InviteParams>(() => parseInviteParams());
+  const [isDoorOpening, setIsDoorOpening] = useState(false);
   const [isInvitationOpened, setIsInvitationOpened] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [isStandalone] = useState<boolean>(() => {
@@ -98,6 +99,7 @@ export default function App() {
     url.search = '';
     window.history.pushState({}, '', url.toString());
     setInviteParams(parseInviteParams());
+    setIsDoorOpening(false);
     setIsInvitationOpened(false);
     resetScrollToTop();
   }, []);
@@ -110,8 +112,13 @@ export default function App() {
     resetScrollToTop();
   }, []);
 
+  const handleOpeningStart = useCallback(() => {
+    setIsDoorOpening(true);
+  }, []);
+
   const handleInvitationOpened = useCallback(() => {
     resetScrollToTop();
+    setIsDoorOpening(true);
     setIsInvitationOpened(true);
     window.requestAnimationFrame(() => {
       resetScrollToTop();
@@ -161,6 +168,7 @@ export default function App() {
         {!isInvitationOpened && (
           <OpeningRibbonReveal
             onOpened={handleInvitationOpened}
+            onOpeningStart={handleOpeningStart}
             showAdminTrigger={!inviteParams.isSharedGuestView && !isStandalone}
             onOpenAdmin={handleOpenAdmin}
             onStartMusic={handleStartMusic}
@@ -178,23 +186,35 @@ export default function App() {
         {/* Clean floating wedding ring tucked on the right edge */}
         <ScrollRibbonAndRing />
 
-        {/* 1. Opening Hero Section (શરૂઆતનો ભાગ) */}
-        <HeroSection
-          isRevealed={isInvitationOpened}
-          guestName={inviteParams.guestName}
-        />
+        {/* Smooth GPU emergence of main page behind the parting doors (scale 0.96 -> 1, opacity 0 -> 1) */}
+        <motion.div
+          initial={false}
+          animate={
+            isDoorOpening || isInvitationOpened
+              ? { scale: 1, opacity: 1 }
+              : { scale: 0.96, opacity: 0 }
+          }
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className={isInvitationOpened ? 'origin-top' : 'origin-top will-change-[transform,opacity]'}
+        >
+          {/* 1. Opening Hero Section (શરૂઆતનો ભાગ) */}
+          <HeroSection
+            isRevealed={isInvitationOpened}
+            guestName={inviteParams.guestName}
+          />
 
-        {/* 2. Playful Couple Reveal Section (વર-વધૂ પરિચય) */}
-        <CoupleRevealSection />
+          {/* 2. Playful Couple Reveal Section (વર-વધૂ પરિચય) */}
+          <CoupleRevealSection />
 
-        {/* 3. Wedding Itinerary / Vertical Timeline (લગ્નના શુભ પ્રસંગો) */}
-        <WeddingTimeline
-          onSelectEventForCalendar={handleSelectEventForCalendar}
-          bhojanNote={inviteParams.bhojanNote}
-        />
+          {/* 3. Wedding Itinerary / Vertical Timeline (લગ્નના શુભ પ્રસંગો) */}
+          <WeddingTimeline
+            onSelectEventForCalendar={handleSelectEventForCalendar}
+            bhojanNote={inviteParams.bhojanNote}
+          />
 
-        {/* 4. Venue & Action Footer (સ્થળ અને બટન્સ) */}
-        <VenueFooter onOpenMainCalendar={handleOpenMainCalendar} />
+          {/* 4. Venue & Action Footer (સ્થળ અને બટન્સ) */}
+          <VenueFooter onOpenMainCalendar={handleOpenMainCalendar} />
+        </motion.div>
 
         {/* Calendar Save Sheet (Google Calendar + .ics Download) */}
         <CalendarModal

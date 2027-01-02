@@ -20,26 +20,22 @@ interface PetalSpec {
   depth: 'far' | 'mid' | 'near';
 }
 
-// Balanced, realistic 3D depth-of-field falling petals (pointer-events: none, gentle count for crisp readability)
+// Balanced, realistic 3D depth-of-field falling petals (optimized to 9 GPU-composited petals for silky 60fps)
 const FALLING_PETALS: readonly PetalSpec[] = [
-  // Far background layer (subtle soft blur, slower drift)
-  { id: 1, left: '8%', size: 10, duration: '21s', delay: '-4s', driftX: '18px', rx: '125deg', ry: '95deg', rz: '190deg', color: '#D64566', midColor: '#E57A93', highlight: '#F8C6D2', baseColor: '#8B1D3B', kind: 'rose', opacity: 0.44, blur: 'blur-[1.2px]', depth: 'far' },
-  { id: 2, left: '34%', size: 9, duration: '23s', delay: '-14s', driftX: '-16px', rx: '110deg', ry: '120deg', rz: '-175deg', color: '#F59E0B', midColor: '#FBBF24', highlight: '#FEF3C7', baseColor: '#B45309', kind: 'marigold', opacity: 0.46, blur: 'blur-[1.2px]', depth: 'far' },
-  { id: 3, left: '66%', size: 10, duration: '22s', delay: '-9s', driftX: '20px', rx: '140deg', ry: '85deg', rz: '210deg', color: '#EA580C', midColor: '#FB923C', highlight: '#FFEDD5', baseColor: '#9A3412', kind: 'marigold', opacity: 0.42, blur: 'blur-[1.3px]', depth: 'far' },
-  { id: 4, left: '89%', size: 10, duration: '20.5s', delay: '-17s', driftX: '-18px', rx: '130deg', ry: '115deg', rz: '-205deg', color: '#C82D4F', midColor: '#EC7A95', highlight: '#FCE4EC', baseColor: '#7F1D3A', kind: 'rose', opacity: 0.45, blur: 'blur-[1.1px]', depth: 'far' },
+  // Far background layer (soft opacity depth, slower drift)
+  { id: 1, left: '8%', size: 10, duration: '21s', delay: '-4s', driftX: '18px', rx: '125deg', ry: '95deg', rz: '190deg', color: '#D64566', midColor: '#E57A93', highlight: '#F8C6D2', baseColor: '#8B1D3B', kind: 'rose', opacity: 0.4, blur: '', depth: 'far' },
+  { id: 2, left: '66%', size: 10, duration: '22s', delay: '-9s', driftX: '20px', rx: '140deg', ry: '85deg', rz: '210deg', color: '#EA580C', midColor: '#FB923C', highlight: '#FFEDD5', baseColor: '#9A3412', kind: 'marigold', opacity: 0.38, blur: '', depth: 'far' },
+  { id: 3, left: '89%', size: 10, duration: '20.5s', delay: '-17s', driftX: '-18px', rx: '130deg', ry: '115deg', rz: '-205deg', color: '#C82D4F', midColor: '#EC7A95', highlight: '#FCE4EC', baseColor: '#7F1D3A', kind: 'rose', opacity: 0.42, blur: '', depth: 'far' },
 
   // Crisp mid-ground layer
-  { id: 5, left: '4%', size: 14, duration: '15.5s', delay: '-2s', driftX: '26px', rx: '165deg', ry: '130deg', rz: '240deg', color: '#C22548', midColor: '#E55A7A', highlight: '#FAD1DC', baseColor: '#6D1128', kind: 'rose', opacity: 0.68, blur: '', depth: 'mid' },
-  { id: 6, left: '19%', size: 13, duration: '17s', delay: '-8.5s', driftX: '-22px', rx: '145deg', ry: '110deg', rz: '-215deg', color: '#F59E0B', midColor: '#FCD34D', highlight: '#FFFBEB', baseColor: '#A14707', kind: 'marigold', opacity: 0.72, blur: '', depth: 'mid' },
-  { id: 7, left: '48%', size: 13, duration: '16.2s', delay: '-12.5s', driftX: '24px', rx: '155deg', ry: '125deg', rz: '220deg', color: '#DE4C70', midColor: '#F39CB2', highlight: '#FFE4EB', baseColor: '#881337', kind: 'rose', opacity: 0.62, blur: '', depth: 'mid' },
-  { id: 8, left: '74%', size: 14, duration: '16.8s', delay: '-5.2s', driftX: '-25px', rx: '170deg', ry: '140deg', rz: '-245deg', color: '#EA580C', midColor: '#FDBA74', highlight: '#FFF7ED', baseColor: '#9A3412', kind: 'marigold', opacity: 0.68, blur: '', depth: 'mid' },
-  { id: 9, left: '94%', size: 13, duration: '15s', delay: '-11s', driftX: '-20px', rx: '150deg', ry: '118deg', rz: '-225deg', color: '#BE123C', midColor: '#FB7185', highlight: '#FFE4E6', baseColor: '#6F122A', kind: 'rose', opacity: 0.66, blur: '', depth: 'mid' },
-  { id: 10, left: '57%', size: 12, duration: '17.8s', delay: '-1.2s', driftX: '-20px', rx: '138deg', ry: '108deg', rz: '200deg', color: '#FBBF24', midColor: '#FDE68A', highlight: '#FFFBEB', baseColor: '#B45309', kind: 'marigold', opacity: 0.64, blur: '', depth: 'mid' },
+  { id: 4, left: '4%', size: 14, duration: '15.5s', delay: '-2s', driftX: '26px', rx: '165deg', ry: '130deg', rz: '240deg', color: '#C22548', midColor: '#E55A7A', highlight: '#FAD1DC', baseColor: '#6D1128', kind: 'rose', opacity: 0.68, blur: '', depth: 'mid' },
+  { id: 5, left: '22%', size: 13, duration: '17s', delay: '-8.5s', driftX: '-22px', rx: '145deg', ry: '110deg', rz: '-215deg', color: '#F59E0B', midColor: '#FCD34D', highlight: '#FFFBEB', baseColor: '#A14707', kind: 'marigold', opacity: 0.7, blur: '', depth: 'mid' },
+  { id: 6, left: '52%', size: 13, duration: '16.2s', delay: '-12.5s', driftX: '24px', rx: '155deg', ry: '125deg', rz: '220deg', color: '#DE4C70', midColor: '#F39CB2', highlight: '#FFE4EB', baseColor: '#881337', kind: 'rose', opacity: 0.62, blur: '', depth: 'mid' },
+  { id: 7, left: '76%', size: 14, duration: '16.8s', delay: '-5.2s', driftX: '-25px', rx: '170deg', ry: '140deg', rz: '-245deg', color: '#EA580C', midColor: '#FDBA74', highlight: '#FFF7ED', baseColor: '#9A3412', kind: 'marigold', opacity: 0.66, blur: '', depth: 'mid' },
 
-  // Gentle foreground bokeh layer (only 3 along outer margins so text stays 100% clear)
-  { id: 11, left: '12%', size: 17, duration: '13.5s', delay: '-6.4s', driftX: '32px', rx: '180deg', ry: '150deg', rz: '260deg', color: '#B91C47', midColor: '#E86384', highlight: '#FCD5DE', baseColor: '#640E26', kind: 'rose', opacity: 0.56, blur: 'blur-[0.6px]', depth: 'near' },
-  { id: 12, left: '84%', size: 18, duration: '14.2s', delay: '-10.2s', driftX: '-30px', rx: '175deg', ry: '135deg', rz: '-255deg', color: '#F59E0B', midColor: '#FBBF24', highlight: '#FEF9C3', baseColor: '#9A3412', kind: 'marigold', opacity: 0.58, blur: 'blur-[0.6px]', depth: 'near' },
-  { id: 13, left: '2%', size: 16, duration: '14.8s', delay: '-15.5s', driftX: '24px', rx: '160deg', ry: '120deg', rz: '230deg', color: '#E11D48', midColor: '#F472B6', highlight: '#FCE7F3', baseColor: '#7F1D3A', kind: 'rose', opacity: 0.5, blur: 'blur-[0.7px]', depth: 'near' },
+  // Gentle foreground margin accents (keeps text 100% clear)
+  { id: 8, left: '12%', size: 16, duration: '13.8s', delay: '-6.4s', driftX: '30px', rx: '180deg', ry: '150deg', rz: '260deg', color: '#B91C47', midColor: '#E86384', highlight: '#FCD5DE', baseColor: '#640E26', kind: 'rose', opacity: 0.54, blur: '', depth: 'near' },
+  { id: 9, left: '88%', size: 17, duration: '14.4s', delay: '-10.2s', driftX: '-28px', rx: '175deg', ry: '135deg', rz: '-255deg', color: '#F59E0B', midColor: '#FBBF24', highlight: '#FEF9C3', baseColor: '#9A3412', kind: 'marigold', opacity: 0.56, blur: '', depth: 'near' },
 ];
 
 /**
@@ -50,13 +46,13 @@ export function FallingWeddingPetals() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
-      style={{ perspective: '920px' }}
+      className="pointer-events-none fixed inset-0 z-10 overflow-hidden [contain:layout_style_paint]"
+      style={{ perspective: '920px', transform: 'translateZ(0)' }}
     >
       {FALLING_PETALS.map((petal) => (
         <span
           key={petal.id}
-          className={`royal-falling-petal-3d absolute -top-10 will-change-transform ${petal.blur}`}
+          className="royal-falling-petal-3d absolute -top-10 will-change-[transform,opacity]"
           style={
             {
               left: petal.left,
@@ -69,12 +65,6 @@ export function FallingWeddingPetals() {
               '--petal-ry': petal.ry,
               '--petal-rz': petal.rz,
               '--petal-opacity': String(petal.opacity),
-              filter:
-                petal.depth === 'near'
-                  ? 'drop-shadow(0 6px 8px rgba(78, 18, 29, 0.22))'
-                  : petal.depth === 'mid'
-                    ? 'drop-shadow(0 3px 5px rgba(78, 18, 29, 0.16))'
-                    : undefined,
             } as React.CSSProperties
           }
         >

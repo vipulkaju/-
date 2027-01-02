@@ -678,9 +678,9 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                         onOpen={() => openEventCard(event.id)}
                         eventTitle={event.title}
                       >
-                        <div className="relative overflow-hidden rounded-b-2xl p-5 sm:p-7">
+                        <div className="relative overflow-hidden rounded-b-2xl p-5 [contain:layout_style_paint] sm:p-7">
                           {/* Soft cool silver translucent layer so event text, date, time & location stay crystal clear */}
-                          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-b-2xl bg-[#E8EBEE]/66 backdrop-blur-[2px]" />
+                          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-b-2xl bg-[#E8EBEE]/72" />
                           <div aria-hidden="true" className="royal-cover-glow pointer-events-none absolute inset-0 rounded-b-2xl" />
                           {/* Tailored lightweight live ambient effect matching each wedding event */}
                           <EventCardLiveBackdrop accentStyle={event.accentStyle} />
