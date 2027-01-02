@@ -20,6 +20,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-anchor: none;
     font-family: var(--font-body);
     background-color: var(--color-ivory);
     color: var(--color-ink);
@@ -44,6 +45,7 @@
     margin: 0;
     padding: 0;
     overflow-x: clip;
+    overflow-anchor: none;
     font-family: var(--font-body);
     background-color: var(--color-ivory);
     color: var(--color-ink);
@@ -62,6 +64,7 @@
     margin: 0;
     padding: 0;
     overflow-x: clip;
+    overflow-anchor: none;
   }
 
   h1, h2, h3, h4 {
@@ -195,6 +198,36 @@
 .ev-card-petal {
   animation: evCardPetalDrift 9.5s linear infinite;
   will-change: transform, opacity;
+}
+
+/* Folded envelope golden wax seal breathing halo (strictly upright, GPU transform + opacity only) */
+@keyframes envelopeSealPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.96);
+    opacity: 0.44;
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.12);
+    opacity: 0.82;
+  }
+}
+
+.envelope-seal-halo {
+  animation: envelopeSealPulse 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.envelope-seal-ring {
+  transform: rotate(0deg);
+}
+
+.envelope-hint-float {
+  transform: translate3d(0, 0, 0);
+}
+
+.envelope-auto-close,
+.envelope-auto-close * {
+  transition: none !important;
 }
 
 @keyframes goldShimmerSweep {
@@ -743,7 +776,10 @@
   .ev-sunrays-spin,
   .ev-aroma-rise,
   .ev-dhol-pulse,
-  .ev-card-petal {
+  .ev-card-petal,
+  .envelope-seal-halo,
+  .envelope-seal-ring,
+  .envelope-hint-float {
     animation: none !important;
   }
 

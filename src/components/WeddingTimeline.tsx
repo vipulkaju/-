@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarPlus, Clock, ExternalLink, MapPin, Sparkles, Utensils } from 'lucide-react';
 import { WEDDING_CONFIG, type WeddingEvent } from '../config/weddingConfig';
@@ -6,6 +6,7 @@ import { GoldDivider } from './WeddingMotifs';
 import { AnimatedWords } from './AnimatedText';
 import { GoldenHeadingAura, MarigoldToranGarlands } from './RoyalPalaceDecor';
 import { EventCardLiveBackdrop } from './EventCardLiveBackdrop';
+import { EventEnvelopeFold } from './EventEnvelopeFold';
 
 interface WeddingTimelineProps {
   onSelectEventForCalendar: (event: WeddingEvent) => void;
@@ -447,6 +448,107 @@ function EventMedia({ event }: { event: WeddingEvent }) {
 
 export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: WeddingTimelineProps) {
   const trimmedBhojanNote = bhojanNote?.trim() ?? '';
+  const [openEventIds, setOpenEventIds] = useState<Record<string, boolean>>({});
+  const [silentResetKeys, setSilentResetKeys] = useState<Record<string, number>>({});
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const seenOpenRef = useRef<Record<string, boolean>>({});
+  const pendingScrollAdjustRef = useRef<Array<{ eventId: string; previousHeight: number }>>([]);
+
+  const openEventCard = (eventId: string) => {
+    seenOpenRef.current[eventId] = false;
+    setOpenEventIds((prev) => ({ ...prev, [eventId]: true }));
+  };
+
+  // Compensate exact height delta synchronously BEFORE paint so visible cards never shift even 1px
+  useLayoutEffect(() => {
+    const pending = pendingScrollAdjustRef.current;
+    if (pending.length === 0) return;
+    pendingScrollAdjustRef.current = [];
+
+    let totalHeightDiff = 0;
+    for (const item of pending) {
+      const node = cardRefs.current[item.eventId];
+      if (!node) continue;
+      const newHeight = node.getBoundingClientRect().height;
+      const diff = item.previousHeight - newHeight;
+      if (diff > 0) {
+        totalHeightDiff += diff;
+      }
+    }
+
+    if (totalHeightDiff > 0) {
+      const html = document.documentElement;
+      const prevBehavior = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
+      window.scrollBy({
+        top: -totalHeightDiff,
+        behavior: 'instant' as ScrollBehavior,
+      });
+      html.style.scrollBehavior = prevBehavior;
+    }
+  }, [openEventIds]);
+
+  // Silently reset any opened card back to its folded state once it moves 250px past the viewport edge
+  useEffect(() => {
+    const activeOpenIds = Object.keys(openEventIds).filter((id) => openEventIds[id]);
+    if (activeOpenIds.length === 0 || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const toClose: string[] = [];
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          const eventId = el.dataset.eventId;
+          if (!eventId) continue;
+          if (entry.isIntersecting) {
+            seenOpenRef.current[eventId] = true;
+          } else if (seenOpenRef.current[eventId]) {
+            seenOpenRef.current[eventId] = false;
+            const liveRect = el.getBoundingClientRect();
+            // Only compensate scroll position when the card exited from ABOVE the viewport
+            if (liveRect.bottom <= 0) {
+              pendingScrollAdjustRef.current.push({
+                eventId,
+                previousHeight: liveRect.height,
+              });
+            }
+            toClose.push(eventId);
+          }
+        }
+        if (toClose.length > 0) {
+          setSilentResetKeys((prev) => {
+            const next = { ...prev };
+            for (const id of toClose) {
+              next[id] = (next[id] ?? 0) + 1;
+            }
+            return next;
+          });
+          setOpenEventIds((prev) => {
+            const next = { ...prev };
+            for (const id of toClose) {
+              next[id] = false;
+            }
+            return next;
+          });
+        }
+      },
+      { threshold: 0, rootMargin: '250px 0px 250px 0px' },
+    );
+
+    for (const id of activeOpenIds) {
+      const node = cardRefs.current[id];
+      if (node) {
+        observer.observe(node);
+      }
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [openEventIds]);
+
   return (
     <section
       id="timeline"
@@ -511,13 +613,14 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
             className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-transparent via-[#A97A22]/70 to-transparent lg:left-1/2 lg:-translate-x-1/2"
           />
 
-          <div className="flex flex-col gap-10 sm:gap-14 lg:gap-16">
+          <div className="flex flex-col gap-10 [overflow-anchor:none] sm:gap-14 lg:gap-16">
             {WEDDING_CONFIG.events.map((event, index) => {
               const isEven = index % 2 === 0;
+              const isEventOpen = Boolean(openEventIds[event.id]);
               return (
                 <div
                   key={event.id}
-                  className="relative grid grid-cols-1 lg:grid-cols-2 lg:items-center lg:gap-14"
+                  className="relative grid grid-cols-1 [overflow-anchor:none] lg:grid-cols-2 lg:items-center lg:gap-14"
                 >
                   {/* Gold diamond timeline marker */}
                   <div
@@ -529,6 +632,10 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
 
                   {/* Card slot (alternating left/right on lg) */}
                   <motion.article
+                    ref={(el) => {
+                      cardRefs.current[event.id] = el;
+                    }}
+                    data-event-id={event.id}
                     initial={{ opacity: 0, y: 32 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
@@ -537,7 +644,7 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                       delay: 0.05,
                       ease: [0.16, 1, 0.3, 1],
                     }}
-                    className={`group relative z-20 ml-10 lg:ml-0 ${
+                    className={`group relative z-20 ml-10 [overflow-anchor:none] lg:ml-0 ${
                       isEven ? 'lg:col-start-1' : 'lg:col-start-2'
                     }`}
                   >
@@ -565,188 +672,212 @@ export function WeddingTimeline({ onSelectEventForCalendar, bhojanNote }: Weddin
                         <MarigoldToranGarlands variant="card" />
                       </div>
 
-                      <div className="relative overflow-hidden rounded-b-2xl p-5 sm:p-7">
-                        {/* Soft cool silver translucent layer so event text, date, time & location stay crystal clear */}
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-b-2xl bg-[#E8EBEE]/66 backdrop-blur-[2px]" />
-                        <div aria-hidden="true" className="royal-cover-glow pointer-events-none absolute inset-0 rounded-b-2xl" />
-                        {/* Tailored lightweight live ambient effect matching each wedding event */}
-                        <EventCardLiveBackdrop accentStyle={event.accentStyle} />
-                        <div className="relative z-10">
-                        {/* Quiet unboxed kicker + day/date metadata with word-by-word reveal */}
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-bold sm:text-[13px]">
-                          <AnimatedWords
-                            as="span"
-                            text={event.orderLabel}
-                            shimmer="foil-body"
-                            delay={0.06}
-                            stagger={0.04}
-                            className="inline-block"
-                          />
-                          <span aria-hidden="true" className="text-[#A97A22]">
-                            ·
-                          </span>
-                          <AnimatedWords
-                            as="span"
-                            text={event.day}
-                            shimmer="foil-body"
-                            delay={0.12}
-                            stagger={0.04}
-                            className="inline-block"
-                          />
-                          <span aria-hidden="true" className="text-[#A97A22]">
-                            ·
-                          </span>
-                          <AnimatedWords
-                            as="span"
-                            text={event.date}
-                            shimmer="foil-body"
-                            delay={0.16}
-                            stagger={0.045}
-                            className="inline-block tabular-nums"
-                          />
-                        </div>
-
-                        <AnimatedWords
-                          as="h3"
-                          text={event.title}
-                          shimmer="foil"
-                          delay={0.18}
-                          stagger={0.055}
-                          className="mt-2 font-display text-2xl font-extrabold leading-snug sm:text-[1.75rem]"
-                        />
-                        <AnimatedWords
-                          as="p"
-                          text={event.subtitle}
-                          shimmer="foil-body"
-                          delay={0.26}
-                          stagger={0.038}
-                          className="mt-1 text-sm font-medium sm:text-[15px]"
-                        />
-
-                        {event.id === 'bhojan-samarambh' && trimmedBhojanNote ? (
-                          <motion.div
-                            initial={{ opacity: 0, y: 8 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 'some' }}
-                            transition={{ duration: 0.55, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                            className="mt-3.5 inline-flex items-center gap-2 rounded-xl border border-[#B0B7C2]/90 bg-[#E2E6EB]/92 px-3.5 py-2 text-xs font-bold shadow-[0_2px_10px_rgba(40,46,56,0.12)] sm:text-sm"
-                          >
-                            <Utensils
-                              className="h-3.5 w-3.5 shrink-0 text-[#6B470B]"
-                              aria-hidden="true"
-                            />
-                            <span className="gold-foil-3d-body">ભોજન સમારંભ માટે આમંત્રણ: {trimmedBhojanNote}</span>
-                          </motion.div>
-                        ) : null}
-
-                        {/* Structured details separated by clean hairline */}
-                        <motion.div
-                          initial={{ opacity: 0, y: 12 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true, amount: 'some' }}
-                          transition={{ duration: 0.65, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                          className="mt-5 space-y-2.5 border-t border-[#C99D44]/45 pt-4 text-sm sm:text-[15px]"
-                        >
-                          <div className="flex items-start gap-2.5">
-                            <Clock
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[#8E6214]"
-                              aria-hidden="true"
-                            />
+                      <EventEnvelopeFold
+                        isOpen={isEventOpen}
+                        silentResetKey={silentResetKeys[event.id] ?? 0}
+                        onOpen={() => openEventCard(event.id)}
+                        eventTitle={event.title}
+                      >
+                        <div className="relative overflow-hidden rounded-b-2xl p-5 sm:p-7">
+                          {/* Soft cool silver translucent layer so event text, date, time & location stay crystal clear */}
+                          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-b-2xl bg-[#E8EBEE]/66 backdrop-blur-[2px]" />
+                          <div aria-hidden="true" className="royal-cover-glow pointer-events-none absolute inset-0 rounded-b-2xl" />
+                          {/* Tailored lightweight live ambient effect matching each wedding event */}
+                          <EventCardLiveBackdrop accentStyle={event.accentStyle} />
+                          <div className="relative z-10">
+                          {/* Quiet unboxed kicker + day/date metadata with word-by-word reveal */}
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-bold sm:text-[13px]">
                             <AnimatedWords
                               as="span"
-                              text={event.time}
+                              text={event.orderLabel}
                               shimmer="foil-body"
-                              delay={0.32}
-                              stagger={0.035}
-                              className="tabular-nums font-semibold"
+                              immediate
+                              active={isEventOpen}
+                              delay={0.14}
+                              stagger={0.04}
+                              className="inline-block"
+                            />
+                            <span aria-hidden="true" className="text-[#A97A22]">
+                              ·
+                            </span>
+                            <AnimatedWords
+                              as="span"
+                              text={event.day}
+                              shimmer="foil-body"
+                              immediate
+                              active={isEventOpen}
+                              delay={0.2}
+                              stagger={0.04}
+                              className="inline-block"
+                            />
+                            <span aria-hidden="true" className="text-[#A97A22]">
+                              ·
+                            </span>
+                            <AnimatedWords
+                              as="span"
+                              text={event.date}
+                              shimmer="foil-body"
+                              immediate
+                              active={isEventOpen}
+                              delay={0.24}
+                              stagger={0.045}
+                              className="inline-block tabular-nums"
                             />
                           </div>
-                          {event.mapsUrl ? (
-                            <a
-                              href={event.mapsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="group/loc -mx-2 flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#A97A22]/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A97A22]"
+
+                          <AnimatedWords
+                            as="h3"
+                            text={event.title}
+                            shimmer="foil"
+                            immediate
+                            active={isEventOpen}
+                            delay={0.22}
+                            stagger={0.05}
+                            className="mt-2 font-display text-2xl font-extrabold leading-snug sm:text-[1.75rem]"
+                          />
+                          <AnimatedWords
+                            as="p"
+                            text={event.subtitle}
+                            shimmer="foil-body"
+                            immediate
+                            active={isEventOpen}
+                            delay={0.3}
+                            stagger={0.036}
+                            className="mt-1 text-sm font-medium sm:text-[15px]"
+                          />
+
+                          {event.id === 'bhojan-samarambh' && trimmedBhojanNote ? (
+                            <motion.div
+                              initial={false}
+                              animate={isEventOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                              transition={{ duration: 0.5, delay: isEventOpen ? 0.32 : 0, ease: [0.16, 1, 0.3, 1] }}
+                              className="mt-3.5 inline-flex items-center gap-2 rounded-xl border border-[#B0B7C2]/90 bg-[#E2E6EB]/92 px-3.5 py-2 text-xs font-bold shadow-[0_2px_10px_rgba(40,46,56,0.12)] sm:text-sm"
                             >
-                              <MapPin
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#5A3B0A] transition-transform duration-200 group-hover/loc:scale-110"
+                              <Utensils
+                                className="h-3.5 w-3.5 shrink-0 text-[#6B470B]"
                                 aria-hidden="true"
                               />
-                              <div className="min-w-0 flex-1">
-                                <p className="inline-flex items-center gap-1.5 font-bold underline decoration-[#A97A22]/70 underline-offset-4 transition-colors group-hover/loc:decoration-[#4D3106]">
-                                  <AnimatedWords
-                                    as="span"
-                                    text={event.venue}
-                                    shimmer="foil-body"
-                                    delay={0.36}
-                                    stagger={0.038}
-                                  />
-                                  <ExternalLink
-                                    className="h-3.5 w-3.5 shrink-0 text-[#7C5512]"
-                                    aria-hidden="true"
-                                  />
-                                </p>
-                                <AnimatedWords
-                                  as="p"
-                                  text={event.address}
-                                  shimmer="foil-body"
-                                  delay={0.42}
-                                  stagger={0.038}
-                                  className="mt-0.5 text-xs font-medium sm:text-sm"
-                                />
-                                <span className="gold-foil-3d-body mt-1 inline-block text-[11px] font-bold sm:text-xs">
-                                  Google Maps પર લોકેશન જુઓ
-                                </span>
-                              </div>
-                            </a>
-                          ) : (
+                              <span className="gold-foil-3d-body">ભોજન સમારંભ માટે આમંત્રણ: {trimmedBhojanNote}</span>
+                            </motion.div>
+                          ) : null}
+
+                          {/* Structured details separated by clean hairline */}
+                          <motion.div
+                            initial={false}
+                            animate={isEventOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                            transition={{ duration: 0.55, delay: isEventOpen ? 0.3 : 0, ease: [0.16, 1, 0.3, 1] }}
+                            className="mt-5 space-y-2.5 border-t border-[#C99D44]/45 pt-4 text-sm sm:text-[15px]"
+                          >
                             <div className="flex items-start gap-2.5">
-                              <MapPin
+                              <Clock
                                 className="mt-0.5 h-4 w-4 shrink-0 text-[#8E6214]"
                                 aria-hidden="true"
                               />
-                              <div>
-                                <AnimatedWords
-                                  as="p"
-                                  text={event.venue}
-                                  shimmer="foil-body"
-                                  delay={0.36}
-                                  stagger={0.038}
-                                  className="font-bold"
-                                />
-                                <AnimatedWords
-                                  as="p"
-                                  text={event.address}
-                                  shimmer="foil-body"
-                                  delay={0.42}
-                                  stagger={0.038}
-                                  className="text-xs font-medium sm:text-sm"
-                                />
-                              </div>
+                              <AnimatedWords
+                                as="span"
+                                text={event.time}
+                                shimmer="foil-body"
+                                immediate
+                                active={isEventOpen}
+                                delay={0.34}
+                                stagger={0.032}
+                                className="tabular-nums font-semibold"
+                              />
                             </div>
-                          )}
-                        </motion.div>
+                            {event.mapsUrl ? (
+                              <a
+                                href={event.mapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="group/loc -mx-2 flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#A97A22]/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A97A22]"
+                              >
+                                <MapPin
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#5A3B0A] transition-transform duration-200 group-hover/loc:scale-110"
+                                  aria-hidden="true"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <p className="inline-flex items-center gap-1.5 font-bold underline decoration-[#A97A22]/70 underline-offset-4 transition-colors group-hover/loc:decoration-[#4D3106]">
+                                    <AnimatedWords
+                                      as="span"
+                                      text={event.venue}
+                                      shimmer="foil-body"
+                                      immediate
+                                      active={isEventOpen}
+                                      delay={0.38}
+                                      stagger={0.034}
+                                    />
+                                    <ExternalLink
+                                      className="h-3.5 w-3.5 shrink-0 text-[#7C5512]"
+                                      aria-hidden="true"
+                                    />
+                                  </p>
+                                  <AnimatedWords
+                                    as="p"
+                                    text={event.address}
+                                    shimmer="foil-body"
+                                    immediate
+                                    active={isEventOpen}
+                                    delay={0.42}
+                                    stagger={0.034}
+                                    className="mt-0.5 text-xs font-medium sm:text-sm"
+                                  />
+                                  <span className="gold-foil-3d-body mt-1 inline-block text-[11px] font-bold sm:text-xs">
+                                    Google Maps પર લોકેશન જુઓ
+                                  </span>
+                                </div>
+                              </a>
+                            ) : (
+                              <div className="flex items-start gap-2.5">
+                                <MapPin
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#8E6214]"
+                                  aria-hidden="true"
+                                />
+                                <div>
+                                  <AnimatedWords
+                                    as="p"
+                                    text={event.venue}
+                                    shimmer="foil-body"
+                                    immediate
+                                    active={isEventOpen}
+                                    delay={0.38}
+                                    stagger={0.034}
+                                    className="font-bold"
+                                  />
+                                  <AnimatedWords
+                                    as="p"
+                                    text={event.address}
+                                    shimmer="foil-body"
+                                    immediate
+                                    active={isEventOpen}
+                                    delay={0.42}
+                                    stagger={0.034}
+                                    className="text-xs font-medium sm:text-sm"
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </motion.div>
 
-                        <motion.div
-                          initial={{ opacity: 0, y: 8 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true, amount: 'some' }}
-                          transition={{ duration: 0.55, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                          className="mt-5 flex items-center justify-end border-t border-[#C99D44]/45 pt-4"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => onSelectEventForCalendar(event)}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#ACB4BF]/90 bg-[#E4E7EC]/86 px-4 py-2 text-xs font-bold transition-colors hover:bg-[#D4D9E0] sm:text-sm"
+                          <motion.div
+                            initial={false}
+                            animate={isEventOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                            transition={{ duration: 0.5, delay: isEventOpen ? 0.38 : 0, ease: [0.16, 1, 0.3, 1] }}
+                            className="mt-5 flex items-center justify-end border-t border-[#C99D44]/45 pt-4"
                           >
-                            <CalendarPlus className="h-4 w-4 shrink-0 text-[#6B470B]" aria-hidden="true" />
-                            <span className="gold-foil-3d-body whitespace-nowrap">
-                              {WEDDING_CONFIG.actions.saveSingleEvent}
-                            </span>
-                          </button>
-                        </motion.div>
+                            <button
+                              type="button"
+                              onClick={() => onSelectEventForCalendar(event)}
+                              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#ACB4BF]/90 bg-[#E4E7EC]/86 px-4 py-2 text-xs font-bold transition-colors hover:bg-[#D4D9E0] sm:text-sm"
+                            >
+                              <CalendarPlus className="h-4 w-4 shrink-0 text-[#6B470B]" aria-hidden="true" />
+                              <span className="gold-foil-3d-body whitespace-nowrap">
+                                {WEDDING_CONFIG.actions.saveSingleEvent}
+                              </span>
+                            </button>
+                          </motion.div>
+                          </div>
                         </div>
-                      </div>
+                      </EventEnvelopeFold>
                     </div>
                   </motion.article>
 
